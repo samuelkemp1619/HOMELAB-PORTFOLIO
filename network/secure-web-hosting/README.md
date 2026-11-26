@@ -1,0 +1,31 @@
+# Secure Self-Hosted Web Platform
+
+## Objective
+Design and publish a personal web hub and professional technical portfolio using self-hosted infrastructure while minimizing direct public exposure.
+
+## Public websites
+- [KempHub](https://kemphub.com/)
+- [KempCore Solutions](https://kempcore.kemphub.com/)
+
+## Architecture
+Public HTTPS traffic reaches Cloudflare and is forwarded through an outbound tunnel to an NGINX origin hosted in a dedicated Linux container. Separate virtual hosts serve the two websites. The origin listens locally rather than accepting direct public web connections.
+
+## Implementation
+- Configured domain DNS and encrypted tunnel connectivity.
+- Deployed NGINX with separate website roots and security response headers.
+- Implemented layered network restrictions at the workload and hypervisor levels.
+- Configured a startup guard intended to prevent operation without required host isolation controls.
+- Created scheduled container and host-configuration backups.
+- Developed responsive static pages for the landing hub, professional profile, and technical portfolio.
+
+## Validation
+Public website access and local HTTP responses were verified. NGINX and tunnel services were confirmed active. Selected network isolation tests passed, and initial backup archive integrity and manual host-configuration backup execution were verified.
+
+## Remaining validation
+Full reboot and startup-guard enforcement testing, independent backup storage, restoration testing, and comprehensive mobile and security validation remain outstanding.
+
+## Technologies
+Proxmox VE, Debian, NGINX, Cloudflare Tunnel, nftables, systemd, HTML, CSS.
+
+## Lessons learned
+Outbound tunnel connectivity reduces the need for inbound web port forwarding but does not replace origin security, network isolation, or backup testing. Operational identifiers, credentials, and detailed firewall configurations are intentionally excluded.
