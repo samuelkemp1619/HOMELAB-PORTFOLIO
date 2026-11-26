@@ -6,11 +6,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 ## Homelab Architecture Overview
 
-![Illustrative four-node Proxmox homelab architecture](Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
-
-*Illustrative architecture overview of the four-node Proxmox VE environment, including hosted services, monitoring, network segmentation, remote access, and backup workflows. Logical connections and some hardware/service annotations are schematic and should not be treated as independently verified topology or configuration.*
-
-[View full-size architecture diagram](Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
+[View sanitized logical architecture](network/diagrams/)
 
 ## Featured Projects
 
@@ -65,7 +61,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 - Deployed Prometheus/Grafana infrastructure dashboards and a Raspberry Pi-based Grafana kiosk.
 - Built and completed a PowerShell-based Vaultwarden audit covering **573 login entries**, producing aggregate security-hygiene findings.
-- Completed a separate November 2026 homelab credential-hardening effort: rotated administrator passwords to unique values across the four Proxmox nodes and other homelab systems, as reported by the operator. Verified `root@pam` TOTP login through the Proxmox cluster, tested OPNsense local TOTP authentication and web login, and confirmed Vaultwarden two-step login and independently stored recovery information. The OPNsense login test required a TOTP-code-first credential format.
+- Completed a separate November 2026 credential-hardening effort covering privileged credential rotation, selected MFA enrollment, authentication validation and recovery planning. Full application coverage was not independently audited.
 - Updated CubeCoders AMP management tools and the running ADS instance to version 2.8.0.10, corrected the container's UTF-8 locale, enabled its scheduled task timer, and verified the web interface returned HTTP 200.
 
 ## Infrastructure at a Glance
@@ -77,7 +73,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 | Node C | HP Elite Mini 600 G9; Intel Core i5-12500T (6C/12T), 16 GB DDR5, 500 GB Samsung 980 NVMe | Containers and secondary DNS services |
 | Node D | Dell PowerEdge R640; dual Intel Xeon Silver 4110 (8C/16T each; 16C/32T total) | Windows Server lab and lab workloads |
 
-These aliases are used for public presentation rather than exposing internal hostnames. Node A's Dell OptiPlex 3000 model, processor, RAM, storage and Ethernet controller were verified directly on the host on November 5, 2026. Node B–D specifications reflect previously recorded hardware details; Node D memory and storage are omitted because their capacities have not been confirmed for this summary.
+These aliases are used for public presentation rather than exposing internal hostnames. Node A specifications reflect previously confirmed hardware details. Node B–D specifications reflect previously recorded hardware details; Node D memory and storage are omitted because their capacities have not been confirmed for this summary.
 
 **Technologies:** Proxmox VE · Debian/Linux · KVM/QEMU · LXC · OPNsense · VLANs · Pi-hole · Nebula Sync · Prometheus · Grafana · Tailscale · PowerShell · Python · Docker · Raspberry Pi
 
