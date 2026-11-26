@@ -55,13 +55,10 @@ Optional password-grouping enhancements were removed from the project backlog. A
 
 ### Completed activities
 
-- Rotated root passwords individually on all four Proxmox hosts, using unique credentials; the first host's fresh web login was explicitly verified during the work, and the operator subsequently confirmed completion on all nodes.
-- Rotated other homelab account passwords, including hardware-management credentials, according to operator confirmation.
-- Enrolled Proxmox `root@pam` in TOTP MFA and verified a fresh login. The Proxmox user authentication configuration is cluster-wide.
-- Generated and securely retained Proxmox recovery codes.
-- Configured an OPNsense local TOTP authentication server, confirmed the underlying local-password test, verified TOTP authentication, and tested a successful web login after enabling MFA. In this configuration the working combined input was **TOTP code followed by password**.
-- Confirmed Vaultwarden two-step login and a recovery code stored independently of the vault.
-- Reviewed iDRAC9 separately: its password was rotated, but native TOTP MFA was **not** verified or claimed.
+- Rotated privileged infrastructure credentials using unique values, with completion reported by the operator.
+- Enabled and tested multi-factor authentication on selected management services.
+- Established recovery procedures and securely retained recovery material.
+- Reviewed authentication capabilities across additional management systems.
 
 ### Validation and limitations
 
