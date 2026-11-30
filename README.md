@@ -16,6 +16,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 | [Four-node Proxmox VE cluster](virtualization/proxmox/) | Linux administration, KVM/QEMU, LXC, cluster operations, backup scheduling, completed November 2026 cluster update | Completed |
 | [OPNsense and VLAN architecture](network/opnsense-vlan-architecture/) | VLAN segmentation, routing, firewall configuration, DNS policy | Completed |
 | [Unrestricted wireless VLAN 50](network/opnsense-vlan-architecture/case-studies/unrestricted-wireless-vlan50.md) | 802.1Q wireless segmentation, OPNsense DHCP/firewall, packet-capture troubleshooting | Completed |
+| [DMZ web hosting and remote support](network/opnsense-vlan-architecture/case-studies/dmz-web-and-remote-support.md) | NGINX, RustDesk, WAN forwarding, split DNS, end-to-end troubleshooting | Operational; remote session verified |
 | [Redundant Pi-hole DNS](network/pihole-dns/) | DNS filtering, dual resolvers, DHCP integration, selected recovery testing | Completed |
 | [Prometheus and Grafana monitoring](monitoring/prometheus-grafana/) | Metrics collection, dashboards, service monitoring | Completed |
 | [Network architecture diagrams](network/diagrams/) | Logical and physical topology documentation | Completed |
@@ -34,6 +35,8 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 - [Windows Server 2025 Active Directory Deployment and Domain Authentication](virtualization/proxmox/case-studies/windows-active-directory-lab.md)
 
+- [DMZ Web Hosting and Self-Hosted Remote Support](network/opnsense-vlan-architecture/case-studies/dmz-web-and-remote-support.md)
+
 ## Selected Accomplishments
 
 ### Segmented network and DNS resilience
@@ -44,6 +47,13 @@ A practical portfolio of **network administration, systems engineering, cybersec
 - Configured hourly primary-to-secondary DNS configuration synchronization using Nebula Sync.
 - Verified independent DNS resolution and filtering, including a controlled Linux resolver fallback test.
 
+
+### Public services and remote support
+
+- Deployed isolated DMZ containers for NGINX website hosting and self-hosted RustDesk ID and relay services.
+- Published KempHub and KempCore Solutions websites with a preconfigured remote support client and accompanying license/source materials.
+- Configured public DNS, dynamic DNS and WAN forwarding; implemented redundant split DNS and resolved a stale dual-address DNS response without a full service restart.
+- Verified internal ID and relay TCP connectivity, client readiness and a successful remote support session. Actual WAN address-change handling remains untested.
 
 ### Virtualization and infrastructure
 
@@ -75,7 +85,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 These aliases are used for public presentation rather than exposing internal hostnames. Node A specifications reflect previously confirmed hardware details. Node B–D specifications reflect previously recorded hardware details; Node D memory and storage are omitted because their capacities have not been confirmed for this summary.
 
-**Technologies:** Proxmox VE · Debian/Linux · KVM/QEMU · LXC · OPNsense · VLANs · Pi-hole · Nebula Sync · Prometheus · Grafana · Tailscale · PowerShell · Python · Docker · Raspberry Pi
+**Technologies:** Proxmox VE · Debian/Linux · KVM/QEMU · LXC · OPNsense · VLANs · Pi-hole · Nebula Sync · Prometheus · Grafana · Tailscale · PowerShell · Python · Docker · Raspberry Pi · NGINX · RustDesk · Cloudflare
 
 ## Project Documentation
 
