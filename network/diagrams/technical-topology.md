@@ -30,6 +30,9 @@ flowchart TB
             PROM["Prometheus"]
             GRAF["Grafana"]
             DASH["Dashy"]
+            KUMA["Uptime Kuma"]
+            NPM["Internal HTTPS reverse proxy"]
+            MON --> KUMA
             OPNSENSE2["Standby OPNsense VM<br/>Not Automatic Failover"]
             MON --> PROM
             MON --> GRAF
@@ -38,6 +41,8 @@ flowchart TB
 
         subgraph HP3["Node C — HP Elite Mini 600 G9"]
             PIHOLE2["Secondary Pi-hole LXC<br/>DNS Filtering"]
+            INF["Infisical LXC"]
+            NPM -->|Restricted backend routing| INF
             OPNSENSE3["Standby OPNsense VM<br/>Not Automatic Failover"]
         end
 
@@ -74,6 +79,8 @@ flowchart TB
     VLAN10 --> PIHOLE
     VLAN10 --> PIHOLE2
     VLAN10 --> MON
+    VLAN10 --> NPM
+    VLAN20 -->|Selected HTTPS services| NPM
     VLAN20 -->|"DNS Queries"| PIHOLE
     VLAN20 -.->|"Alternate Resolver"| PIHOLE2
     PIHOLE -->|"Permitted DNS Queries"| INTERNET
@@ -397,3 +404,7 @@ The documented homelab architecture includes:
 - Monitoring coverage and advanced alerting are not claimed to be comprehensive.
 
 The documented architecture represents deployed infrastructure and completed technical work rather than proposed future capabilities.
+
+## December 2026 architecture update
+
+The internal HTTPS reverse proxy on Node B serves selected management and trusted-network applications; Infisical on Node C is management-only through the proxy, with direct backend access restricted. Both DNS resolvers provide private service records. See [internal HTTPS](../internal-https/) and [Infisical](../../security/infisical/). Existing physical diagrams are historical and have not been redrawn.
