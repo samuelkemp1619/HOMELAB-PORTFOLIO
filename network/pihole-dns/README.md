@@ -88,7 +88,7 @@ A controlled test temporarily stopped primary CT 101. Windows `nslookup` without
 
 ## Backup and Recovery
 
-Both Pi-hole LXC containers are managed by Proxmox, but the last reviewed scheduled backup jobs included CT101 and **did not include CT105**. Secondary Pi-hole backup coverage needs to be added or separately verified. A Pi-hole Teleporter export of the secondary was downloaded before the initial full sync.
+Both Pi-hole LXC containers are managed by Proxmox, but the last reviewed scheduled backup jobs included CT101 and **did not include CT105**. December 13 review confirmed a daily snapshot job for the secondary with keep-last 3; successful restoration remains unverified. A Pi-hole Teleporter export of the secondary was downloaded before the initial full sync.
 
 Before future full synchronization or major configuration changes:
 1. Confirm the primary configuration is authoritative and correct.
@@ -143,3 +143,7 @@ OPNsense rules were added on LAN, TRUSTED, IOT, and GUEST to make the Pi-hole in
 - DNS-over-HTTPS (DoH) on TCP port 443 has not been addressed. Blocking ports 53 and 853 does not prevent every encrypted-DNS method.
 - IPv6 settings on the other client networks and clients have not been fully audited.
 - The project was paused after configuring the rules and verifying their order. Do not describe network-wide bypass prevention as fully tested or complete.
+
+## December 2026 internal HTTPS update
+
+Both resolvers updated with matching private service records for four Proxmox nodes and reverse-proxied services. Independent resolution, external DNS and existing RustDesk split DNS were checked. Both Pi-hole administration interfaces now use trusted HTTPS with management-only proxy access; trusted-network requests returned 403. Original DNS and direct administration paths were preserved. See [internal HTTPS](../internal-https/).
