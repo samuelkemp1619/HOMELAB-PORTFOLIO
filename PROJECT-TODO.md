@@ -1,4 +1,4 @@
-# Homelab Master To-Do — November 5, 2026
+# Homelab Master To-Do — December 13, 2026
 
 This document tracks completed homelab work and outstanding projects. Completed items represent implemented work or verified project milestones, not necessarily full validation of every associated capability.
 
@@ -18,6 +18,25 @@ Projects that have been discontinued or explicitly excluded from the portfolio a
 - [x] OPNsense VLAN segmentation deployed, including the dedicated unrestricted-internet wireless VLAN 50.
 - [x] Redundant Pi-hole DNS services deployed and independent resolution verified.
 - [x] Prometheus and Grafana monitoring deployed.
+
+## December 2026 milestones
+
+- [x] Native ACME certificates issued and verified on all four Proxmox nodes.
+- [x] Internal reverse proxy, wildcard certificate, redundant DNS and selected VLAN access tests completed.
+- [x] Uptime Kuma deployed; Infisical HTTPS monitor added.
+- [x] Infisical deployment, Homelabber license, MFA and six-project/34-folder structure completed.
+- [x] Test machine identity created with no-access organization role.
+
+## December pause checkpoints
+
+- [ ] Infisical Step 13.30B: Universal Auth configuration, least-privilege development access and dummy-secret tests.
+- [ ] Infisical automated backups and restore validation; defer production credential migration until recovery readiness.
+- [ ] Full Dashy redesign.
+- [ ] OPNsense Step 12.36: firmware prerequisite and native ACME setup.
+- [ ] Verify automatic certificate renewal and remaining network access scenarios.
+- [ ] Monitoring redesign: remaining service monitors, Kuma metrics integration, Grafana dashboards and kiosk links.
+
+See [Infisical](security/infisical/) and [internal HTTPS](network/internal-https/) for details.
 
 ## Outstanding Infrastructure Improvements
 
