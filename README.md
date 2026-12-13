@@ -26,6 +26,12 @@ A practical portfolio of **network administration, systems engineering, cybersec
 | [Vaultwarden password audit](security/vaultwarden-password-audit/) | PowerShell, security hygiene analysis, reporting; historical audit findings | Completed |
 | [Homelab credential rotation and MFA rollout](security/vaultwarden-password-audit/#november-2026-homelab-credential-hardening) | Credential rotation, TOTP enrollment, authentication testing, recovery planning | Completed |
 
+## December 2026 infrastructure milestones
+
+- [Internal HTTPS and certificate automation](network/internal-https/) — native Proxmox ACME, internal reverse proxy, redundant DNS and validated access controls.
+- [Infisical secrets management](security/infisical/) — operational licensed deployment, MFA, six projects and 34 production folders; machine authentication and backup readiness remain unfinished.
+- Uptime Kuma deployed alongside the monitoring stack; Infisical HTTPS monitoring added. Dashboard redesign remains paused.
+
 ## Featured Technical Case Studies
 
 - [Four-Node Proxmox Cluster Operations and Recovery](virtualization/proxmox/case-studies/four-node-cluster-operations.md)
