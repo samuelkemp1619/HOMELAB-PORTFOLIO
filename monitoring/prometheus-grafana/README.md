@@ -98,3 +98,7 @@ Backup and recovery readiness are tracked separately from this completed monitor
 - Observability
 - Troubleshooting
 
+
+## December 2026 update
+
+Uptime Kuma 2.5.13 deployed alongside the existing monitoring services. Infisical HTTPS monitor added and confirmed by the operator. Grafana, Prometheus, Dashy and Kuma now have trusted internal HTTPS endpoints. Prometheus proxy access is management-only; direct backend access remains unchanged. Full Dashy redesign, remaining monitor additions, Kuma metrics integration and Grafana/kiosk redesign remain deferred. See [internal HTTPS](../../network/internal-https/).
