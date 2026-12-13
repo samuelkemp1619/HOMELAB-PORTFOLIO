@@ -35,8 +35,8 @@ The four-node cluster uses Corosync for membership and quorum. With four expecte
 | Node | Documented workloads |
 |---|---|
 | Node A | OPNsense virtual firewall; primary Pi-hole DNS container |
-| Node B | AMP game-server management; Dashy, Prometheus, Grafana and exporters |
-| Node C | Vaultwarden; secondary Pi-hole DNS |
+| Node B | AMP game-server management; Dashy, Prometheus, Grafana, Uptime Kuma, exporters and internal reverse proxy |
+| Node C | Vaultwarden; secondary Pi-hole DNS; Infisical |
 | Node D | Windows Server 2025 VM |
 
 Workload names are included for technical context; internal host addresses, MAC addresses, and VM management endpoints are omitted.
@@ -102,3 +102,7 @@ See the [network architecture documentation](../../network/diagrams/) for diagra
 This public write-up uses generic node aliases and omits full internal IP addresses, device MAC addresses, unique device identifiers, credentials, and private endpoints. Historical Git commits are not rewritten by this documentation update.
 
 **Related projects:** [OPNsense and VLANs](../../network/opnsense-vlan-architecture/) · [Redundant Pi-hole](../../network/pihole-dns/) · [Monitoring](../../monitoring/prometheus-grafana/) · [Physical network diagrams](../../network/diagrams/)
+
+## December 2026 update
+
+Native ACME certificates issued and verified on all four nodes without replacing the cluster CA. Dedicated reverse proxy and Infisical LXCs deployed. See [HTTPS](../../network/internal-https/) and [Infisical](../../security/infisical/). Infisical scheduled backups are deferred; historical retention targets above are not uniform current job settings.
