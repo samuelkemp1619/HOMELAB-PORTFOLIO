@@ -11,7 +11,7 @@ Host public-facing websites and a remote support service while separating intern
 
 - Dedicated VLAN 60 DMZ routed by OPNsense, with outbound internet access and restrictions on DMZ-initiated access to private networks.
 - Separate Debian 13 LXC containers on Proxmox for NGINX web hosting and RustDesk ID/relay services.
-- Public DNS managed through Cloudflare; dynamic DNS configured for the remote support hostname.
+- Public DNS managed through Cloudflare; dynamic DNS configured for the remote support hostname. RustDesk uses required WAN forwarding; public websites enter through Cloudflare Tunnel to the local NGINX origin.
 - Two Pi-hole resolvers on separate cluster nodes provide internal split DNS.
 
 ```mermaid
@@ -19,8 +19,8 @@ flowchart TD
     E[External support client] --> P[Public DNS]
     P --> F[OPNsense WAN]
     F --> R[RustDesk ID and relay]
-    E --> W[Public web support portal]
-    W --> N[NGINX website container]
+    E --> W[Public web support portal / Cloudflare]
+    W -->|"Outbound-established tunnel"| N[NGINX website container]
     I[Internal support client] --> D[Redundant Pi-hole DNS]
     D --> I
     I -->|Routed DMZ access| R
@@ -65,3 +65,7 @@ The split-DNS correction avoided changing WAN firewall rules or rebuilding the d
 - Review ongoing upstream software updates and redistribution obligations.
 
 Internal addresses, credentials, server keys and detailed firewall rules are intentionally omitted from this public case study.
+
+## Related work
+
+[Secure DMZ deployment](secure-dmz-deployment.md) · [Cloudflare Tunnel and NGINX web hosting](../../secure-web-hosting/) · [Self-hosted RustDesk](../../rustdesk-remote-support/) · [Monitoring](../../../monitoring/prometheus-grafana/)

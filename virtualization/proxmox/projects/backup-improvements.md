@@ -265,3 +265,7 @@ This project demonstrates experience with:
 ## Project Status
 
 **Historical incident outcome: Completed.** The backup coverage gap was identified before maintenance, and manual recovery points were successfully created for the affected workloads. This completed the immediate mitigation documented in this case study. Subsequent scheduled backup configuration is documented separately. A successful isolated restore has not been demonstrated by this case study.
+
+## Subsequent coverage review — December 2026
+
+The four-node environment has separate scheduled jobs with workload-specific retention. The secondary Pi-hole daily snapshot job (keep-last 3) was confirmed December 13. Infisical does not yet have scheduled container backups or an off-container database/configuration backup plan validated by restoration. Treat the historical backup gap above as the original discovery, not the present job inventory. See [current checkpoints](../../../PROJECT-TODO.md) and [Infisical recovery notes](../../../security/infisical/).

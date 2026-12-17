@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Designed, deployed, and administer a four-node Proxmox VE environment supporting virtualized networking, DNS filtering, monitoring, password management and Windows Server experimentation. The project demonstrates practical Linux systems administration, virtualization operations, network segmentation, service recovery, and backup management.
+Designed, deployed, and administer a four-node Proxmox VE environment supporting virtualized networking, DNS filtering, monitoring, password management and private HTTPS, secrets management, public-facing DMZ services and Windows Server experimentation. The project demonstrates practical Linux systems administration, virtualization operations, network segmentation, service recovery, and backup management.
 
 **Status:** Deployed and operational; four-node kernel and Proxmox update completed November 5, 2026.
 
@@ -34,16 +34,16 @@ The four-node cluster uses Corosync for membership and quorum. With four expecte
 
 | Node | Documented workloads |
 |---|---|
-| Node A | OPNsense virtual firewall; primary Pi-hole DNS container |
-| Node B | AMP game-server management; Dashy, Prometheus, Grafana, Uptime Kuma, exporters and internal reverse proxy |
-| Node C | Vaultwarden; secondary Pi-hole DNS; Infisical |
-| Node D | Windows Server 2025 VM |
+| Node A | Active OPNsense virtual firewall; primary Pi-hole DNS container; Tailscale subnet router |
+| Node B | Standby OPNsense; AMP / Minecraft, NGINX website hosting and RustDesk in the DMZ; Dashy, Prometheus, Grafana, Uptime Kuma and exporters; Nginx Proxy Manager, NFS backups |
+| Node C | Vaultwarden; secondary Pi-hole DNS; Infisical; standby OPNsense |
+| Node D | Windows Server 2025 and Windows 11 Pro Active Directory lab VMs |
 
 Workload names are included for technical context; internal host addresses, MAC addresses, and VM management endpoints are omitted.
 
 ## Network Design
 
-- Management and trusted networks are separated using VLANs; IoT, guest, and WAN VLANs are also configured in the lab.
+- Management and trusted networks are separated using VLANs; IoT, guest, internet-only Wi-Fi, DMZ and infrastructure segments are also configured in the lab (VLANs 10, 20, 30, 40, 50, 60 and 100).
 - Nodes A, B, and C use VLAN-aware Linux bridges and a tagged management interface.
 - Node D currently has a management bridge that is **not configured as VLAN-aware**; the network should not be described as uniformly VLAN-aware.
 - OPNsense provides virtualized routing and firewall policy. Physical switch-port assignments have not been fully verified.
@@ -69,13 +69,13 @@ See the [network architecture documentation](../../network/diagrams/) for diagra
 
 - Configured scheduled Proxmox `vzdump` backups to off-node storage using ZSTD compression.
 - Documented a snapshot-mode job and a separate stop-mode job.
-- Applied retention targets of **3 latest, 7 daily, 4 weekly, and 3 monthly** backups.
+- Previously documented retention targets were **3 latest, 7 daily, 4 weekly, and 3 monthly**; they are historical, not uniform current settings. December 13 review confirmed the secondary Pi-hole daily snapshot job with keep-last 3.
 - Reviewed successful backup-task logs and failure notification configuration.
 
 
 ### Windows Server
 
-- Installed and activated a Windows Server 2025 lab VM.
+- Installed and activated Windows Server 2025; deployed AD DS and DNS, joined a Windows 11 Pro test VM, and validated standard-user domain console sign-in. GPO configuration is paused. See [the AD lab case study](case-studies/windows-active-directory-lab.md).
 
 ## Challenges and Lessons Learned
 
@@ -105,4 +105,4 @@ This public write-up uses generic node aliases and omits full internal IP addres
 
 ## December 2026 update
 
-Native ACME certificates issued and verified on all four nodes without replacing the cluster CA. Dedicated reverse proxy and Infisical LXCs deployed. See [HTTPS](../../network/internal-https/) and [Infisical](../../security/infisical/). Infisical scheduled backups are deferred; historical retention targets above are not uniform current job settings.
+Native ACME certificates issued and verified on all four nodes without replacing the cluster CA. Dedicated reverse proxy and Infisical LXCs deployed. See [HTTPS](../../network/internal-https/) and [Infisical](../../security/infisical/). Infisical scheduled backups are deferred; isolated recovery is not verified. See [backup coverage history](projects/backup-improvements.md) and [the current project roadmap](../../PROJECT-TODO.md).

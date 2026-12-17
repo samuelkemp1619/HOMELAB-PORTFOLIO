@@ -1,6 +1,6 @@
 # OPNsense & VLAN Network Architecture
 
-**Status:** Deployed network segmentation and VLAN 50 wireless deployment.
+**Status:** Deployed network segmentation, internet-only wireless and DMZ hosting; native OPNsense ACME setup is paused.
 
 ## Overview
 
@@ -10,7 +10,7 @@ The goal was to move from a relatively flat home network to a segmented architec
 
 ## Completed deployment: Unrestricted internet Wi-Fi (VLAN 50)
 
-A dedicated Grandstream GWN7660E SSID was deployed on VLAN 50 through the TP-Link managed switch and Proxmox VLAN-aware bridge to OPNsense VM 100. OPNsense Dnsmasq provides DHCP and advertises Cloudflare DNS instead of Pi-hole; ordered IPv4 rules allow internet traffic while blocking access to the firewall and defined private networks.
+A dedicated Grandstream GWN7660E SSID was deployed on VLAN 50 through the TP-Link managed switch and Proxmox VLAN-aware bridge to the active OPNsense VM. OPNsense Dnsmasq provides DHCP and advertises Cloudflare DNS instead of Pi-hole; ordered IPv4 rules allow internet traffic while blocking access to the firewall and defined private networks.
 
 Client connectivity, Cloudflare DNS diagnostic results, and inability to reach internal services were tested. A DHCP outage was traced with physical, bridge, and VM-interface packet captures to Dnsmasq not listening on the new interface; adding UNSECURE resolved it. The operator subsequently confirmed validation complete for this deployment. Detailed IPv6 and per-application test evidence was not supplied for publication.
 
@@ -55,18 +55,34 @@ A dedicated management VLAN provides connectivity for infrastructure such as:
 
 A separate trusted VLAN provides connectivity for trusted client devices while keeping infrastructure management logically separated.
 
+## Deployed VLANs
+
+| VLAN | Public role | Policy intent |
+|---|---|---|
+| 10 | Management | Infrastructure and administrative access |
+| 20 | Trusted | Ordinary trusted clients; selected internal services |
+| 30 | IoT | Restricted device network |
+| 40 | Guest | Restricted guest network |
+| 50 | Internet-only Wi-Fi | External DNS and internet; private network access blocked in tested IPv4 scenarios |
+| 60 | DMZ | Isolated hosting; required external connectivity with private network restrictions |
+| 100 | Infrastructure | Additional infrastructure network; individual policy scope not fully documented |
+
+Node A hosts the active firewall; Nodes B and C host standby firewall VMs. This does not establish automatic failover. Nodes A–C use VLAN-aware bridges; Node D's management bridge is not VLAN-aware.
+
+[DMZ deployment](case-studies/secure-dmz-deployment.md) · [DMZ web and remote support](case-studies/dmz-web-and-remote-support.md) · [Technical topology](../diagrams/technical-topology.md)
+
 ## Verified Wireless SSID Segmentation
 
-On November 5, 2026, the Grandstream GWN7660E SSID configuration and TP-Link TL-SG108E switch port 2 VLAN membership were checked together.
+On November 5, 2026, the Grandstream GWN7660E SSID configuration and TP-Link TL-SG108E AP-facing switch port VLAN membership were checked together.
 
 | Wireless network (public alias) | VLAN | AP/switch tagging |
 |---|---|---|
-| Primary Wi-Fi | 20 (trusted) | Untagged; switch port 2 PVID 20 |
+| Primary Wi-Fi | 20 (trusted) | Untagged; AP-facing switch port PVID 20 |
 | IoT Wi-Fi | 30 | Tagged |
 | Guest Wi-Fi | 40 | Tagged |
 | Unrestricted Wi-Fi | 50 | Tagged |
 
-The primary Wi-Fi network uses VLAN 20 (trusted). A Wi-Fi client received an address ending .20.79 and gateway ending .20.1, consistent with this configuration. The operator confirmed the AP is connected to switch port 2.
+The primary Wi-Fi network uses VLAN 20 (trusted). The observed Wi-Fi client and gateway addresses both corresponded to the trusted subnet. The operator confirmed the physical AP connection.
 
 ## Firewalling
 
@@ -100,7 +116,7 @@ Prometheus and Grafana provide infrastructure monitoring.
 
 The active OPNsense VM provides routing and firewall services.
 
-The current environment does not assume automatic router failover. Maintenance involving the active router is therefore planned carefully to prevent unexpected network outages.
+The current environment does not assume automatic router failover. OPNsense native ACME is paused pending a firmware prerequisite; the separate internal HTTPS proxy and Proxmox ACME deployment do not require completion of that work. Maintenance involving the active router is therefore planned carefully to prevent unexpected network outages.
 
 ## Security Considerations
 
@@ -147,4 +163,3 @@ Changes were performed incrementally to minimize downtime and maintain administr
 - Secure remote access
 - Network troubleshooting
 - Change management
-

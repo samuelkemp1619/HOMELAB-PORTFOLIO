@@ -17,4 +17,6 @@
 - Update kiosk and dashboard links during deferred monitoring/Dashy redesign.
 - Protect reverse proxy backups containing DNS API credentials.
 
-Private hostnames, addresses, API tokens and certificate account identifiers are omitted.
+Private hostnames, addresses, API tokens and certificate account identifiers are omitted. The public Cloudflare web tunnel and RustDesk WAN connectivity are separate from this private HTTPS path.
+
+[Network architecture](../diagrams/) · [Monitoring](../../monitoring/prometheus-grafana/) · [Current checkpoints](../../PROJECT-TODO.md)

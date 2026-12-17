@@ -178,7 +178,20 @@ Preserving evidence improves root-cause analysis.
 
 # Case Studies
 
-This section will contain troubleshooting scenarios involving areas such as:
+Published case studies and investigations:
+
+| Case | Outcome / evidence boundary |
+|---|---|
+| [Power-loss recovery and DNS](../virtualization/proxmox/case-studies/power-loss-recovery-incident.md) | Routing and DNS restored manually; automatic failover not verified |
+| [Redundant DNS and client fallback](../network/pihole-dns/case-studies/dns-redundancy-and-failover.md) | Linux fallback passed; Windows fallback not demonstrated |
+| [VLAN 50 DHCP troubleshooting](../network/opnsense-vlan-architecture/case-studies/unrestricted-wireless-vlan50.md) | Dnsmasq interface-selection issue resolved |
+| [Tailscale LXC networking](tailscale-lxc-networking.md) | DNS and TUN access isolated as separate fault domains |
+| [Vaultwarden access recovery](../security/vaultwarden/) | Application access restored following Tailscale/TUN remediation |
+| [iPhone network-performance investigation](pihole-iphone-network-performance.md) | Fault domain narrowed; root cause unconfirmed |
+| [Backup coverage gap](../virtualization/proxmox/projects/backup-improvements.md) | Manual recovery points created; restore not demonstrated |
+| [Monitoring stack](../monitoring/prometheus-grafana/case-studies/monitoring-stack.md) | Monitoring deployment and later availability checks operational |
+
+Additional troubleshooting domains include:
 
 ### DNS & Networking
 

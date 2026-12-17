@@ -471,3 +471,9 @@ The deployment provides remote access without requiring direct public exposure o
 - Successful remote access does not eliminate the risks of disruptive infrastructure maintenance.
 
 The documented remote-access deployment is complete within this defined scope.
+
+## December 2026 follow-up: workload-specific access
+
+Tailscale was also installed in the monitoring and Vaultwarden LXCs for service-specific connectivity. Vaultwarden access initially failed despite a healthy application container; Tailscale was not available in that LXC and the TUN device was unavailable. After installing Tailscale, exposing the required TUN device to the LXC and confirming the service, HTTPS access returned HTTP 200 and the operator confirmed the application was reachable. This does not replace Node A's management subnet-router role or establish redundant routing.
+
+[Vaultwarden deployment and recovery](../../security/vaultwarden/) · [LXC networking case study](../../troubleshooting/tailscale-lxc-networking.md)

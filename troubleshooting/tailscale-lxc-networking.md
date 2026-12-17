@@ -656,3 +656,9 @@ The deployed architecture uses Node A as a Tailscale subnet router for managemen
 - The documented LXC investigation does not establish that a Tailscale-in-LXC deployment is the current production subnet router.
 
 This case study preserves the original troubleshooting findings and distinguishes them from the verified remote-access deployment.
+
+## December 2026 application of the troubleshooting findings
+
+A later Vaultwarden connectivity incident reproduced the practical need to check the application and networking layers separately. The application container was healthy while Tailscale access failed. Installing Tailscale in its LXC and making the TUN device available restored service connectivity; HTTPS returned HTTP 200 and the operator confirmed access. No private endpoint or device identifiers are included.
+
+This was a separate workload-specific recovery, not a migration of the management subnet router into an LXC. See [Vaultwarden deployment](../security/vaultwarden/) and [current Tailscale design](../network/tailscale-remote-access/).

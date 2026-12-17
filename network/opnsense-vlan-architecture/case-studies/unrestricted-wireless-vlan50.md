@@ -11,15 +11,15 @@ Provide a dedicated wireless SSID for selected devices requiring ordinary, unfil
 
 ## Components and topology
 
-- **Wireless:** Grandstream GWN7660E; dedicated SSID `Skemp_UNSECURE`, bridged client IP assignment, IEEE 802.1Q VLAN 50, 2.4 GHz and 5 GHz.
-- **Switching:** TP-Link TL-SG108E v6.0; AP connected at switch port 2, with VLAN 50 tagged on port 2 and the tagged Proxmox-facing uplinks.
+- **Wireless:** Grandstream GWN7660E; dedicated SSID `INTERNET_ONLY` (public alias), bridged client IP assignment, IEEE 802.1Q VLAN 50, 2.4 GHz and 5 GHz.
+- **Switching:** TP-Link TL-SG108E v6.0; VLAN 50 tagged on the AP-facing port and the tagged Proxmox-facing uplinks.
 - **Hypervisor:** Proxmox VE, Node A; VLAN-aware Linux bridge `vmbr0` with physical `nic0`.
-- **Firewall/router:** OPNsense VM 100; added sixth VirtIO adapter `net5`, Proxmox `tag=50`, appearing in OPNsense as `vtnet5` / interface `UNSECURE`.
+- **Firewall/router:** Active OPNsense firewall VM; added sixth VirtIO adapter `net5`, Proxmox `tag=50`, appearing in OPNsense as `vtnet5` / interface `UNSECURE`.
 - **Addressing:** Dedicated private IPv4 subnet for VLAN 50, with OPNsense providing the gateway and DHCP address allocation.
 - **DHCP:** OPNsense Dnsmasq; `UNSECURE` explicitly selected in its interface list.
 - **Client DNS policy:** DHCP option 6 advertises Cloudflare `1.1.1.1` and `1.0.0.1`, rather than Pi-hole.
 
-No SSID passphrase, device MAC addresses, or individual client IP addresses are recorded here.
+SSID, port and workload identifiers are represented by public aliases; passphrases, MAC addresses and individual client IP addresses are excluded.
 
 ## IPv4 firewall policy
 
@@ -40,9 +40,9 @@ OPNsense automatic outbound Source NAT includes the UNSECURE network. Existing L
 2. An initial OPNsense packet capture did not show DHCP requests on UNSECURE.
 3. `tcpdump` on Proxmox physical `nic0` showed tagged VLAN 50 DHCP Discover broadcasts.
 4. `tcpdump` on VLAN-aware `vmbr0` showed the same type of tagged DHCP traffic.
-5. QEMU `info network` confirmed VM 100's sixth VirtIO adapter and `tap100i5`.
-6. `bridge vlan show` confirmed `tap100i5` was VLAN 50 PVID/egress-untagged; `nic0` permitted VLANs 2–4094. Bridge forwarding and VLAN 50 FDB learning were confirmed.
-7. A capture directly on `tap100i5` **without a VLAN filter** revealed untagged DHCP requests from the test phone. No DHCP offers were observed during the capture.
+5. QEMU `info network` confirmed the active firewall VM's sixth VirtIO adapter and the firewall VM’s TAP interface.
+6. `bridge vlan show` confirmed the firewall VM’s TAP interface was VLAN 50 PVID/egress-untagged; `nic0` permitted VLANs 2–4094. Bridge forwarding and VLAN 50 FDB learning were confirmed.
+7. A capture directly on the firewall VM’s TAP interface **without a VLAN filter** revealed untagged DHCP requests from the test phone. No DHCP offers were observed during the capture.
 8. OPNsense Dnsmasq General settings revealed the root cause: `UNSECURE` had been omitted from its selected interfaces, even though a DHCP range had already been configured.
 9. Adding `UNSECURE` to Dnsmasq's interface selection and applying the change restored client connectivity.
 
@@ -55,7 +55,7 @@ OPNsense automatic outbound Source NAT includes the UNSECURE network. Existing L
 | Client Wi-Fi association | Passed |
 | DHCP lease / internet access after Dnsmasq fix | Passed (client reported connected) |
 | VLAN 50 tagged traffic on physical uplink and bridge | Passed via packet captures |
-| VLAN 50 delivery to VM adapter | Passed via untagged capture on `tap100i5` |
+| VLAN 50 delivery to VM adapter | Passed via untagged capture on the firewall VM’s TAP interface |
 | Internal homelab service access from test phone | Blocked in client test |
 | Cloudflare diagnostic: Connected to 1.1.1.1 | Yes |
 | Cloudflare diagnostic: DNS over HTTPS | Yes |

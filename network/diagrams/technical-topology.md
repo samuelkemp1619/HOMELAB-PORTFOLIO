@@ -15,6 +15,7 @@ flowchart TB
     INTERNET((Internet))
     REMOTE["Remote Admin Device<br/>Laptop / Mobile"]
     TS["Tailscale<br/>Encrypted Overlay"]
+    CF["Cloudflare public web / tunnel"]
 
     subgraph CLUSTER["4-Node Proxmox VE Cluster"]
         subgraph HP1["Node A — Dell OptiPlex 3000"]
@@ -24,7 +25,9 @@ flowchart TB
         end
 
         subgraph HP2["Node B — HP Elite Mini 600 G9"]
-            AMP["AMP / Minecraft LXC"]
+            AMP["AMP / Minecraft LXC<br/>DMZ"]
+            WEB["NGINX web hosting LXC<br/>DMZ"]
+            RUST["RustDesk ID / relay LXC<br/>DMZ"]
             BACKUP["NFS Backup Storage"]
             MON["Monitoring LXC"]
             PROM["Prometheus"]
@@ -37,17 +40,19 @@ flowchart TB
             MON --> PROM
             MON --> GRAF
             MON --> DASH
+            PROM -->|"Metrics"| GRAF
         end
 
         subgraph HP3["Node C — HP Elite Mini 600 G9"]
             PIHOLE2["Secondary Pi-hole LXC<br/>DNS Filtering"]
+            VAULT["Vaultwarden LXC"]
             INF["Infisical LXC"]
             NPM -->|Restricted backend routing| INF
             OPNSENSE3["Standby OPNsense VM<br/>Not Automatic Failover"]
         end
 
         subgraph HP4["Node D — Dell PowerEdge R640"]
-            WIN["Windows Server 2025 VM<br/>Lab Workloads"]
+            WIN["Windows Server 2025 / Windows 11 VMs<br/>Active Directory lab"]
         end
     end
 
@@ -55,26 +60,31 @@ flowchart TB
     subgraph VLANS["Deployed VLAN Segments"]
         VLAN10["VLAN 10 — Management"]
         VLAN20["VLAN 20 — Trusted"]
-        VLAN30["VLAN 30 — IoT / Guest Segmentation"]
-        VLAN40["VLAN 40 — Guest / IoT Segmentation"]
-        VLAN50["VLAN 50 — Unrestricted Internet Wi-Fi"]
+        VLAN30["VLAN 30 — IoT"]
+        VLAN40["VLAN 40 — Guest"]
+        VLAN50["VLAN 50 — Internet-only Wi-Fi"]
+        VLAN60["VLAN 60 — DMZ"]
         VLAN100["VLAN 100 — Infrastructure Network"]
     end
 
     DISPLAY["Raspberry Pi<br/>Monitoring Kiosk"]
 
     INTERNET --> OPNSENSE
+    INTERNET --> CF
+    CF -->|"Outbound-established tunnel"| WEB
+    OPNSENSE -->|"Required WAN forwarding"| RUST
     OPNSENSE --> SWITCH
     SWITCH --> VLAN10
     SWITCH --> VLAN20
     SWITCH --> VLAN30
     SWITCH --> VLAN40
     SWITCH --> VLAN50
+    SWITCH --> VLAN60
     SWITCH --> VLAN100
     SWITCH <-->|"802.1Q VLAN Traffic"| HP1
     SWITCH <-->|"802.1Q VLAN Traffic"| HP2
     SWITCH <-->|"802.1Q VLAN Traffic"| HP3
-    SWITCH <-->|"802.1Q VLAN Traffic"| HP4
+    SWITCH <-->|"Management connectivity; non-VLAN-aware bridge"| HP4
     OPNSENSE -->|"Routing / Firewall Policy"| VLANS
     VLAN10 --> PIHOLE
     VLAN10 --> PIHOLE2
@@ -86,11 +96,16 @@ flowchart TB
     PIHOLE -->|"Permitted DNS Queries"| INTERNET
     PIHOLE2 -->|"Permitted DNS Queries"| INTERNET
     VLAN50 -->|"External DNS / Internet"| INTERNET
+    VLAN60 -->|"Outbound Internet; private access restricted"| INTERNET
+    VLAN60 --- AMP
+    VLAN60 --- WEB
+    VLAN60 --- RUST
     REMOTE --> TS
     TS --> TSR
     TSR -->|"Subnet Routing"| VLAN10
-    DISPLAY -.->|"Dashboard Display"| GRAF
-    BACKUP -.->|"Infrastructure Backups"| HP1
+    GRAF -.->|"Dashboard display"| DISPLAY
+    HP1 -.->|"Scheduled workload backups"| BACKUP
+    PIHOLE2 -.->|"Secondary DNS snapshots"| BACKUP
 ```
 
 ---
@@ -102,11 +117,11 @@ The homelab consists of four Proxmox VE nodes connected through managed Ethernet
 | Public alias | Hardware | Primary role |
 |---|---|---|
 | Node A | Dell OptiPlex 3000 | Core infrastructure, active OPNsense firewall, and primary Pi-hole |
-| Node B | HP Elite Mini 600 G9 | Applications, monitoring, and NFS backup storage |
-| Node C | HP Elite Mini 600 G9 | Infrastructure containers and secondary Pi-hole |
+| Node B | HP Elite Mini 600 G9 | Application/DMZ hosting, monitoring, internal HTTPS and NFS backup storage |
+| Node C | HP Elite Mini 600 G9 | Secondary Pi-hole, Vaultwarden and Infisical |
 | Node D | Dell PowerEdge R640 | Windows Server lab and additional virtualization workloads |
 
-All four nodes participate in the Proxmox VE cluster using Corosync.
+All four nodes participate in the Proxmox VE cluster using Corosync. Nodes A–C use VLAN-aware bridges; Node D’s management bridge is not VLAN-aware. The logical diagram does not establish exact physical switch-port mappings.
 
 The three mini-PC nodes are installed in a custom 3D-printed holder, while the PowerEdge R640 provides additional rack-mounted compute capacity.
 
@@ -194,7 +209,7 @@ The Pi-hole instances provide DNS filtering and separate resolver availability. 
 
 Automatic DNS failover for every client platform has not been established.
 
-The dedicated unrestricted wireless VLAN 50 uses external DNS rather than Pi-hole filtering.
+The dedicated unrestricted wireless VLAN 50 uses external DNS rather than Pi-hole filtering. Both Pi-hole resolvers also supply split DNS for RustDesk and private records for internal HTTPS.
 
 ---
 
@@ -207,6 +222,7 @@ The monitoring stack includes:
 - Prometheus
 - Grafana
 - Dashy
+- Uptime Kuma (availability checks)
 
 Prometheus provides metrics collection while Grafana provides visualization.
 
@@ -388,9 +404,11 @@ The documented homelab architecture includes:
 
 - Four-node Proxmox VE cluster
 - Active OPNsense routing and firewall services
-- Management, trusted, IoT, guest, and unrestricted-internet VLAN segmentation
+- Management, trusted, IoT, guest, unrestricted-internet Wi-Fi, DMZ and infrastructure VLAN segmentation
 - Redundant Pi-hole DNS services
-- Prometheus, Grafana, and Dashy monitoring
+- Prometheus, Grafana, Dashy and Uptime Kuma monitoring
+- DMZ NGINX web hosting, RustDesk ID/relay and game workloads
+- Internal HTTPS on all four nodes and selected services; Infisical and Vaultwarden
 - Raspberry Pi monitoring kiosk
 - Tailscale remote administration
 - Scheduled Proxmox backup infrastructure
@@ -407,4 +425,4 @@ The documented architecture represents deployed infrastructure and completed tec
 
 ## December 2026 architecture update
 
-The internal HTTPS reverse proxy on Node B serves selected management and trusted-network applications; Infisical on Node C is management-only through the proxy, with direct backend access restricted. Both DNS resolvers provide private service records. See [internal HTTPS](../internal-https/) and [Infisical](../../security/infisical/). Existing physical diagrams are historical and have not been redrawn.
+The internal HTTPS reverse proxy on Node B serves selected management and trusted-network applications; Infisical on Node C is management-only through the proxy, with direct backend access restricted. Both DNS resolvers provide private service records. See [internal HTTPS](../internal-https/) and [Infisical](../../security/infisical/). The December logical overview and standalone Mermaid source were refreshed; no physical cable inventory or live topology verification is implied. Public website traffic uses Cloudflare Tunnel to NGINX, while RustDesk uses required WAN forwarding.

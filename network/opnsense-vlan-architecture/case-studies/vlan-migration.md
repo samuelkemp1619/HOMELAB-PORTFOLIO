@@ -102,13 +102,13 @@ The original migration established two primary network segments:
 
 The architecture was subsequently expanded to support additional segmented networks.
 
-The current configuration includes VLANs 10, 20, 30, 40, 50, and 100.
+The current documented configuration includes VLANs 10, 20, 30, 40, 50, 60 and 100.
 
-These VLANs support management, trusted devices, IoT/guest segmentation, an unrestricted-internet wireless network, and additional infrastructure connectivity.
+These VLANs support management, trusted devices, IoT/guest segmentation, an unrestricted-internet wireless network, an isolated DMZ and additional infrastructure connectivity.
 
 VLAN 50 provides internet access without Pi-hole filtering and restricts access to internal private networks.
 
-The initial VLAN migration and the later VLAN 50 deployment are documented as separate implementation milestones.
+The initial migration and later [VLAN 50 deployment](unrestricted-wireless-vlan50.md) and [VLAN 60 DMZ deployment](secure-dmz-deployment.md) are separate implementation milestones.
 ---
 
 # OPNsense Deployment
@@ -151,7 +151,7 @@ VLAN-Aware Linux Bridge
 
 The bridge allows tagged VLAN traffic to pass between the physical network and virtualized workloads.
 
-The VLAN-aware configuration supports a broad VLAN range so additional networks can be introduced later without redesigning the bridge.
+The original VLAN-aware configuration supports a broad VLAN range. In the subsequent four-node cluster, Nodes A–C use VLAN-aware bridges but Node D has a non-VLAN-aware management bridge; the diagram above describes the VLAN-aware configuration, not every host.
 
 ---
 
@@ -625,7 +625,7 @@ This project demonstrates practical experience with:
 
 The original migration successfully established dedicated management and trusted-client VLANs, OPNsense routing and firewall enforcement, VLAN-aware Proxmox networking, and functional Corosync cluster communication.
 
-The homelab subsequently expanded to a four-node Proxmox VE cluster with additional VLAN segmentation, including the dedicated unrestricted-internet wireless VLAN 50.
+The homelab subsequently expanded to a four-node Proxmox VE cluster with additional VLAN segmentation, including the dedicated internet-only wireless VLAN 50 and isolated DMZ VLAN 60.
 
 The deployed architecture includes DNSMasq DHCP services, redundant Pi-hole DNS filtering, and Tailscale remote administration.
 

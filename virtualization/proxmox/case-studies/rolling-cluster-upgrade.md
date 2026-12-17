@@ -1,6 +1,6 @@
 # Case Study: Rolling Proxmox VE Cluster Upgrade
 
-> **Historical case study:** This three-node maintenance sequence describes the environment at the time. The current cluster has four nodes; earlier workload placement and deferred steps are historical, not current inventory.
+> **Historical case study (identifiers and command examples sanitized):** This three-node maintenance sequence describes the environment at the time. The current cluster has four nodes; earlier workload placement and deferred steps are historical, not current inventory.
 
 ## Executive Summary
 
@@ -123,7 +123,7 @@ The configured NFS backup storage was:
 
 ```text
 nfs: infra-backups
-        export /var/lib/vz/homeprox-backups
+        export /path/to/backup-export
         path /mnt/pve/infra-backups
         server [backup-server]
         content backup
@@ -143,20 +143,20 @@ enabled 1
 mode snapshot
 schedule 3:00
 storage infra-backups
-vmid 100,101
+vmid <firewall-vmid>,<dns-ctid>
 ```
 
 This revealed an important problem.
 
 The automated backup job included:
 
-- VM 100 — OPNsense
-- CT 101 — Pi-hole
+- VM `<firewall-id>` — OPNsense
+- CT `<dns-id>` — Pi-hole
 
 It did **not** include:
 
-- CT 102 — AMP / Minecraft
-- CT 103 — Monitoring
+- CT `<game-id>` — AMP / Minecraft
+- CT `<monitoring-id>` — Monitoring
 
 This meant I could not assume the application workloads had usable recovery points.
 
@@ -164,7 +164,7 @@ This meant I could not assume the application workloads had usable recovery poin
 
 ## Backup Gap Discovery
 
-I searched the existing backup directory for CT 102.
+I searched the existing backup directory for CT `<game-id>`.
 
 No existing backup was found.
 
@@ -179,12 +179,12 @@ This was an important change-management decision: package installation was techn
 A snapshot-mode compressed backup was created:
 
 ```bash
-vzdump 102 --storage local --mode snapshot --compress zstd
+vzdump <game-ctid> --storage local --mode snapshot --compress zstd
 ```
 
 Proxmox:
 
-1. Identified CT 102.
+1. Identified CT `<game-id>`.
 2. Created a temporary LVM snapshot.
 3. Froze the guest filesystem.
 4. Created the snapshot.
@@ -203,7 +203,7 @@ The backup log was then checked rather than assuming the presence of a file mean
 The log reported:
 
 ```text
-INFO: Finished Backup of VM 102 (00:00:28)
+INFO: Finished Backup of VM <game-id> (00:00:28)
 INFO: Backup job finished successfully
 end task ... OK
 ```
@@ -295,10 +295,10 @@ This confirmed:
 
 ## Application Validation
 
-CT 102 was checked after the reboot:
+CT `<game-id>` was checked after the reboot:
 
 ```bash
-pct status 102
+pct status <game-ctid>
 ```
 
 The container reported:
@@ -353,16 +353,16 @@ pvesm status
 
 The local storage had sufficient free capacity to create a backup.
 
-Because CT 103 was not included in the automated backup schedule, I again stopped the upgrade process and created a recovery point.
+Because CT `<monitoring-id>` was not included in the automated backup schedule, I again stopped the upgrade process and created a recovery point.
 
 ---
 
 ## Creating the Monitoring Backup
 
-CT 103 was backed up using:
+CT `<monitoring-id>` was backed up using:
 
 ```bash
-vzdump 103 --storage local --mode snapshot --compress zstd
+vzdump <monitoring-ctid> --storage local --mode snapshot --compress zstd
 ```
 
 The backup completed with:
@@ -371,7 +371,7 @@ The backup completed with:
 INFO: Total bytes written: 4857681920
 INFO: archive file size: 2.04GB
 INFO: cleanup temporary 'vzdump' snapshot
-INFO: Finished Backup of VM 103 (00:00:37)
+INFO: Finished Backup of VM <monitoring-id> (00:00:37)
 INFO: Backup job finished successfully
 ```
 
@@ -454,7 +454,7 @@ Quorate:          Yes
 
 All three nodes had returned to cluster membership.
 
-CT 103 was then checked and confirmed to be running.
+CT `<monitoring-id>` was then checked and confirmed to be running.
 
 A final package check:
 
@@ -495,11 +495,11 @@ Recent backups existed for both critical workloads.
 
 The backup history contained multiple recovery points for:
 
-### VM 100 — OPNsense
+### VM `<firewall-id>` — OPNsense
 
 Multiple daily compressed `vma.zst` backups were available.
 
-### CT 101 — Pi-hole
+### CT `<dns-id>` — Pi-hole
 
 Multiple daily compressed `tar.zst` backups were available.
 
@@ -583,7 +583,7 @@ Expanding the automated backup policy was identified as a follow-up project.
 
 ## 2. Local-Only Recovery Points
 
-The manually created backups for CT 102 and CT 103 were stored locally on their respective Proxmox nodes.
+The manually created backups for CT `<game-id>` and CT `<monitoring-id>` were stored locally on their respective Proxmox nodes.
 
 These backups protect against problems caused by software upgrades or configuration changes but do not protect against complete failure of the host's local storage.
 
@@ -748,7 +748,7 @@ Two of the three Proxmox nodes were successfully upgraded using a rolling mainte
 
 The maintenance process produced several follow-up projects:
 
-- Add CT 102 and CT 103 to automated backup coverage
+- Add CT `<game-id>` and CT `<monitoring-id>` to automated backup coverage
 - Store critical backups off-node
 - Perform documented backup restoration tests
 - Improve backup failure monitoring
@@ -829,10 +829,8 @@ This project demonstrates practical experience with:
 
 ## Project Status
 
-**Partially Complete**
+**Historical session: partially completed; subsequent four-node campaign completed.**
 
-Node B and Node C have been successfully upgraded and validated.
+During this earlier maintenance session, Node B and Node C were upgraded and validated. Node A was intentionally deferred until physical recovery access was available because it hosted the active gateway, DNS and remote access.
 
-The final Node A upgrade is intentionally pending until physical access is available because the node hosts the active network gateway, DNS service, and remote-access infrastructure.
-
-This case study will be updated after the final node maintenance is completed.
+The subsequent November 5, 2026 four-node campaign was completed: all four hosts were updated, rebooted and verified quorate. See [the four-node case study](four-node-cluster-operations.md). This earlier record is retained as historical evidence rather than a current pending upgrade.

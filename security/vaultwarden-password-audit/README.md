@@ -67,3 +67,7 @@ This activity is separate from the October 2026 audit of 573 entries. No new ful
 ### Skills demonstrated
 
 Privileged account management, credential rotation, TOTP enrollment and troubleshooting, authentication-server testing, recovery planning, change sequencing, and access validation.
+
+## Related deployment
+
+See the separate [Vaultwarden deployment and December access-recovery case](../vaultwarden/) for the password-manager service itself. The audit counts above are historical and are not new post-hardening measurements.

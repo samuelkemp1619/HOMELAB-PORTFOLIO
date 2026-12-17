@@ -36,4 +36,6 @@ Linux configuration, Raspberry Pi administration, monitoring visualization, brow
 
 ## Notes
 
-Screenshots and sanitized configuration examples can be added later. This project is complete; separate centralized logging and exception-based reporting work remains paused.
+The original kiosk and playlist deployment is operational. In December the monitoring services received trusted internal HTTPS endpoints; migrating kiosk links and refreshing dashboards are deferred with the monitoring redesign. Separate centralized logging and exception-based reporting also remain paused. Service access from trusted clients is intentionally scoped rather than unrestricted.
+
+[Monitoring redesign checkpoint](../prometheus-grafana/) · [Internal HTTPS](../../network/internal-https/)

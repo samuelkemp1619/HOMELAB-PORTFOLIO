@@ -24,7 +24,7 @@ The environment is operational, but the power-loss exercise exposed dependencies
 
 | Public alias | Hardware | Documented role |
 |---|---|---|
-| Node A | Dell OptiPlex 3000 Micro (SMBIOS-reported designation) | Virtual firewall and primary DNS infrastructure |
+| Node A | Dell OptiPlex 3000 (SMBIOS verified; chassis variant unconfirmed) | Virtual firewall and primary DNS infrastructure |
 | Node B | HP Elite Mini 600 G9 | Monitoring and application services |
 | Node C | HP Elite Mini 600 G9 | Secondary DNS, password management, utility containers |
 | Node D | Dell PowerEdge R640 | Windows Server lab |
@@ -37,11 +37,11 @@ The environment is operational, but the power-loss exercise exposed dependencies
 
 ![Illustrative Proxmox architecture overview](../../../Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
 
-*Illustrative overview, not a verified physical cabling map. Exact VLAN paths and some hardware annotations are schematic.*
+*Updated December 2026 logical overview for context; the original case-study evidence window remains October–November 2026. Not a verified physical cable map.*
 
 ## Network and Security Design
 
-Management and trusted traffic use separate VLANs, with additional lab, IoT, guest, and WAN-related VLAN configurations. OPNsense supplies virtualized routing and firewall policy. Linux bridges provide guest connectivity; network configuration is **not identical across all four hosts**. In particular, Node D's management bridge was documented as not VLAN-aware, and complete physical switch-port mapping was not independently validated.
+Management and trusted traffic use separate VLANs, with additional IoT, guest, internet-only Wi-Fi, DMZ and infrastructure network configurations. OPNsense supplies virtualized routing and firewall policy. Linux bridges provide guest connectivity; network configuration is **not identical across all four hosts**. In particular, Node D's management bridge was documented as not VLAN-aware, and complete physical switch-port mapping was not independently validated.
 
 For public documentation, hostnames and endpoint identifiers are replaced by generic aliases. The architecture illustration is schematic and should not be used as a configuration source of truth.
 
@@ -84,13 +84,11 @@ Two Pi-hole instances were deployed on separate hosts, with configuration synchr
 
 ### 4. Configure and review backups
 
-Two scheduled Proxmox backup jobs were documented: snapshot mode at **03:00** and stop mode at **03:30**. The configuration uses ZSTD compression, off-node backup storage, failure notifications, and pruning targets of **3 latest / 7 daily / 4 weekly / 3 monthly**.
+During the October–November evidence window, two scheduled Proxmox backup jobs were documented: snapshot mode at **03:00** and stop mode at **03:30**. The configuration uses ZSTD compression, off-node backup storage, failure notifications, and pruning targets of **3 latest / 7 daily / 4 weekly / 3 monthly**.
 
 Task logs confirmed successful backup execution for reviewed jobs. However, the dashboard has shown guests without backup coverage, and a complete restore exercise has not been documented.
 
 **Limit:** Verified job completion is not equivalent to complete guest coverage or recoverability. A successful backup task does not itself demonstrate restore capability.
-
-## Challenges, Responses, and Evidence Boundaries
 
 ## Recorded Operational Outcomes
 
@@ -119,3 +117,7 @@ Task logs confirmed successful backup execution for reviewed jobs. However, the 
 - [Prometheus and Grafana](../../../monitoring/prometheus-grafana/)
 
 *Security note: Public node aliases replace internal hostnames. No credentials, full host IP addresses, MAC addresses, serial numbers, or private management endpoints are included.*
+
+## December 2026 follow-up
+
+The four-node architecture has since added native Proxmox ACME certificates, an internal HTTPS proxy, Uptime Kuma and Infisical. The secondary Pi-hole daily snapshot job was confirmed on December 13; Infisical backup coverage and restoration validation remain outstanding. See the [current Proxmox overview](../README.md), [internal HTTPS record](../../../network/internal-https/) and [Infisical deployment](../../../security/infisical/). These are subsequent milestones, not outcomes of the original power-loss exercise.

@@ -23,13 +23,13 @@ This project documents a redundant, two-instance Pi-hole DNS filtering deploymen
 
 ## Architecture
 
-| Role | Proxmox host | LXC ID | Address |
-|---|---|---:|---|
-| Primary Pi-hole | Node A | CT 101 | `192.168.10.XXX` |
-| Secondary Pi-hole | Node C | CT 105 | `192.168.10.XXX` |
-| Nebula Sync | Node B | CT 103 (separate Docker container) | Synchronizes primary to secondary |
+| Role | Proxmox host | Deployment |
+|---|---|---|
+| Primary Pi-hole | Node A | Dedicated DNS LXC |
+| Secondary Pi-hole | Node C | Dedicated DNS LXC |
+| Nebula Sync | Node B | Separate Docker container within monitoring LXC |
 
-Both Pi-hole instances run independently in LXC containers. Nebula Sync runs as its own Docker container inside CT 103 alongside the existing Dashy, Grafana, Prometheus, PVE Exporter, and Pi-hole Stats containers. It is not installed inside the Dashy container.
+Both Pi-hole instances run independently in LXC containers. Nebula Sync runs as its own Docker container inside the monitoring LXC alongside the existing Dashy, Grafana, Prometheus, PVE Exporter, and Pi-hole Stats containers. It is not installed inside the Dashy container.
 
 ## DNS Flow and DHCP
 
@@ -40,15 +40,15 @@ OPNsense advertises both Pi-hole addresses through DHCP DNS option 6 on the conf
 - IOT / VLAN 30
 - GUEST / VLAN 40
 
-The advertised DNS servers are `192.168.10.XXX` and `192.168.10.XXX`. Proxmox host resolver settings were also updated to list both addresses.
+Both distinct resolver addresses are advertised; Proxmox host resolver settings were also updated to list both. VLAN 50 is an intentional exception and receives external DNS rather than Pi-hole.
 
 Clients may select or retry DNS servers according to their own resolver behavior. Providing two DNS addresses does not guarantee immediate or consistent failover for every client or application.
 
 ## Pi-hole Configuration and Synchronization
 
-Both Pi-hole instances run version **6.7.1**. Their upstream resolvers are configured as Cloudflare `1.1.1.1` and `1.0.0.1`, with listening mode `ALL` and local domain `pi.hole`.
+At the documented October deployment, both Pi-hole instances ran version **6.7.1**; current installed versions were not re-queried for this documentation refresh. Their upstream resolvers are configured as Cloudflare `1.1.1.1` and `1.0.0.1`, with listening mode `ALL` and local domain `pi.hole`.
 
-The gravity database checksums were verified to match before synchronization. Nebula Sync v0.11.3 was then deployed in CT 103 using a protected local `.env` file; credentials are not stored in this repository.
+The gravity database checksums were verified to match before synchronization. Nebula Sync v0.11.3 was then deployed in the monitoring LXC using a protected local `.env` file; credentials are not stored in this repository.
 
 The service is configured for:
 
@@ -60,11 +60,11 @@ The service is configured for:
 
 The initial run reported successful authentication, Teleporter synchronization, configuration synchronization, gravity processing, session invalidation, and `Sync completed`. The container reported healthy after startup.
 
-Full synchronization can replace the secondary's configuration with the primary's configuration. A Teleporter backup of CT 105 was downloaded before the initial run.
+Full synchronization can replace the secondary's configuration with the primary's configuration. A Teleporter backup of the secondary Pi-hole was downloaded before the initial run.
 
 ## Validation Performed
 
-- Queried `google.com` directly against both `192.168.10.XXX` and `192.168.10.XXX`; both returned valid records.
+- Queried `google.com` directly against both independent resolvers; both returned valid records.
 - Queried `doubleclick.net` directly against both instances; both returned the configured blocking response (`0.0.0.0` for A and `::` for AAAA).
 - Confirmed Windows receives both DNS addresses from OPNsense DHCP.
 - Confirmed all four Proxmox nodes are configured to use both DNS addresses.
@@ -73,22 +73,22 @@ Full synchronization can replace the secondary's configuration with the primary'
 
 ### Controlled Linux Resolver Failover — Passed (October 30, 2026)
 
-- Confirmed both `192.168.10.XXX` (CT101/Node A) and `192.168.10.XXX` (CT105/Node C) returned DNS answers for `google.com`.
+- Confirmed both the primary (Node A) and secondary (Node C) returned DNS answers for `google.com`.
 - Confirmed `192.0.2.1` was unreachable on port 53 (`dig` timed out), making it a suitable simulated failed primary for this test.
 - Configured a temporary Linux resolver test with first server `192.0.2.1`, second server `192.168.10.XXX`, and `timeout:1 attempts:2`. `getent ahostsv4 example.com` returned valid IPv4 addresses, demonstrating fallback to the reachable secondary under these conditions.
-- **Test incident and recovery:** The mount namespace isolated the mount but not the underlying `/etc/resolv.conf` file contents; the test unintentionally replaced Node A's resolver configuration. Restored the original `search com`, `nameserver 192.168.10.XXX`, `nameserver 192.168.10.XXX` settings and verified the restored file contents. Follow-up direct queries to both Pi-holes and system `getent ahostsv4 google.com` all succeeded. Do not reuse that mount-bind test as a safe isolated method without a separate file/inode.
+- **Test incident and recovery:** The mount namespace isolated the mount but not the underlying `/etc/resolv.conf` file contents; the test unintentionally replaced Node A's resolver configuration. Restored the original search domain and both nameserver settings and verified the restored file contents. Follow-up direct queries to both Pi-holes and system `getent ahostsv4 google.com` all succeeded. Do not reuse that mount-bind test as a safe isolated method without a separate file/inode.
 - Confirmed matching gravity domain data: **2,135,103** entries on each instance, with identical sorted-domain SHA256; each has six adlists with matching address/enabled configurations and no custom domainlist entries. DNS-related Pi-hole TOML settings matched in the compared configuration diff.
 - Confirmed all four Proxmox nodes previously listed both DNS servers and OPNsense Dnsmasq DHCP option 6 advertises both on LAN, TRUSTED, IOT, and GUEST.
 
-**Scope:** Successful simulated Linux resolver fallback is verified on Node A. Real Windows-client automatic failover remains unverified, as does a physical CT101 outage scenario for all clients. DHCP advertising two servers does not guarantee client-specific failover behavior.
+**Scope:** Successful simulated Linux resolver fallback is verified on Node A. Real Windows-client automatic failover remains unverified, as does a actual primary Pi-hole outage scenario for all clients. DHCP advertising two servers does not guarantee client-specific failover behavior.
 
 ### Earlier Windows Failover Limitation
 
-A controlled test temporarily stopped primary CT 101. Windows `nslookup` without an explicit server timed out while the primary address was unavailable. The primary was restarted and DNS resolution recovered. Therefore, **Windows client failover remains unverified**; the later successful Linux resolver test does not override this earlier Windows result. Both Pi-hole instances are currently running.
+A controlled test temporarily stopped the primary Pi-hole. Windows `nslookup` without an explicit server timed out while the primary address was unavailable. The primary was restarted and DNS resolution recovered. Therefore, **Windows client failover remains unverified**; the later successful Linux resolver test does not override this earlier Windows result. Both Pi-hole instances were confirmed running after the test.
 
 ## Backup and Recovery
 
-Both Pi-hole LXC containers are managed by Proxmox, but the last reviewed scheduled backup jobs included CT101 and **did not include CT105**. December 13 review confirmed a daily snapshot job for the secondary with keep-last 3; successful restoration remains unverified. A Pi-hole Teleporter export of the secondary was downloaded before the initial full sync.
+The earlier scheduled-job review found coverage for the primary but not the secondary Pi-hole. A subsequent December 13 review confirmed a daily snapshot job for the secondary with keep-last 3. Successful restoration, current primary-job details and comprehensive recovery coverage remain unverified. A Pi-hole Teleporter export of the secondary was downloaded before the initial full sync.
 
 Before future full synchronization or major configuration changes:
 1. Confirm the primary configuration is authoritative and correct.
@@ -124,7 +124,7 @@ OPNsense rules were added on LAN, TRUSTED, IOT, and GUEST to make the Pi-hole in
 
 ### Configured rules
 
-- Each interface has an allow rule for the `PiHole_DNS` alias, covering both `192.168.10.XXX` and `192.168.10.XXX` on TCP/UDP port 53.
+- Each interface has an allow rule for the `PiHole_DNS` alias, covering both approved resolver addresses on TCP/UDP port 53.
 - Each interface has a block rule for other IPv4 TCP/UDP traffic to destination port 53.
 - Each interface has a block rule for IPv4 TCP traffic to destination port 853 (DNS-over-TLS).
 - On IOT and GUEST, the Pi-hole allow rule remains above the internal-network block, preserving the required DNS exception while retaining network isolation.

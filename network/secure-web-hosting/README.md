@@ -1,5 +1,7 @@
 # Secure Self-Hosted Web Platform
 
+**Status:** Operational; public website and local service responses verified. Remaining recovery and startup-guard tests are explicitly deferred.
+
 ## Objective
 Design and publish a personal web hub and professional technical portfolio using self-hosted infrastructure while minimizing direct public exposure.
 
@@ -8,7 +10,7 @@ Design and publish a personal web hub and professional technical portfolio using
 - [KempCore Solutions](https://kempcore.kemphub.com/)
 
 ## Architecture
-Public HTTPS traffic reaches Cloudflare and is forwarded through an outbound tunnel to an NGINX origin hosted in a dedicated Linux container. Separate virtual hosts serve the two websites. The origin listens locally rather than accepting direct public web connections.
+Public HTTPS traffic reaches Cloudflare and is forwarded through an outbound tunnel to an NGINX origin hosted in a dedicated Linux container on VLAN 60 (DMZ). Separate virtual hosts serve the two websites. The origin listens locally rather than accepting direct public web connections. This public web path is separate from RustDesk WAN service forwarding and the private Nginx Proxy Manager deployment.
 
 ## Implementation
 - Configured domain DNS and encrypted tunnel connectivity.
@@ -29,3 +31,7 @@ Proxmox VE, Debian, NGINX, Cloudflare Tunnel, nftables, systemd, HTML, CSS.
 
 ## Lessons learned
 Outbound tunnel connectivity reduces the need for inbound web port forwarding but does not replace origin security, network isolation, or backup testing. Operational identifiers, credentials, and detailed firewall configurations are intentionally excluded.
+
+## Related work
+
+[DMZ web and remote support](../opnsense-vlan-architecture/case-studies/dmz-web-and-remote-support.md) · [Internal HTTPS (separate private service path)](../internal-https/)

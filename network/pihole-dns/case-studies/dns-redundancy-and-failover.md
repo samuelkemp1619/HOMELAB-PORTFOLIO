@@ -15,13 +15,13 @@ This design addresses **resolver redundancy**, but two advertised DNS addresses 
 
 | Component | Public location | Function |
 |---|---|---|
-| Primary Pi-hole | Node A, LXC 101 | DNS filtering and authoritative configuration source for synchronization |
-| Secondary Pi-hole | Node C, LXC 105 | Independently reachable DNS filtering service |
+| Primary Pi-hole | Node A, dedicated LXC | DNS filtering and authoritative configuration source for synchronization |
+| Secondary Pi-hole | Node C, dedicated LXC | Independently reachable DNS filtering service |
 | Nebula Sync | Node B, monitoring/application container | Hourly primary-to-secondary configuration synchronization |
 | OPNsense DHCP | Segmented client networks | Advertises both resolver addresses via DHCP option 6 |
 | Cloudflare upstreams | External public DNS | Configured upstream recursion for both Pi-hole instances |
 
-The four configured client networks include management, trusted, IoT, and guest segments. Public documentation masks internal host addresses and excludes credentials.
+The four Pi-hole client networks include management, trusted, IoT, and guest segments. The later VLAN 50 internet-only wireless deployment uses external DNS by design. Public documentation masks internal host addresses and excludes credentials.
 
 ### Design rationale
 
@@ -82,7 +82,7 @@ From one LAN Windows client, direct Pi-hole queries succeeded, an external direc
 | Risk or gap | Impact | Recommended next step |
 |---|---|---|
 | Windows does not demonstrably fall back | Some clients may lose DNS during primary outage | Re-test with controlled packet capture and resolver timeout observations |
-| Secondary not in reviewed scheduled backup jobs | Recovery gap despite DNS redundancy | Add or verify secondary LXC backup coverage |
+| Earlier gap in secondary scheduled backups | Daily snapshot job with keep-last 3 confirmed December 13; recovery not established | Verify recent archive and isolated restoration |
 | Full sync can overwrite secondary configuration | Propagation of bad configuration | Preserve Teleporter exports and test rollback |
 | DNS bypass rules not fully tested on all VLANs | Incomplete enforcement evidence | Validate from representative clients on each segment |
 | DoH and IPv6 not fully addressed | Potential policy bypass | Define explicit coverage and test plan |
@@ -103,3 +103,7 @@ This work demonstrates DNS administration, OPNsense DHCP integration, Proxmox LX
 - [Monitoring project](../../../monitoring/prometheus-grafana/)
 
 *Public-facing hostnames, internal IP address suffixes, device identifiers, and credentials are omitted or masked.*
+
+## December 2026 follow-up
+
+Both resolvers were updated with matching private service records for the four Proxmox ACME endpoints and reverse-proxied services. Existing RustDesk split DNS and resolution were checked. Management-only HTTPS access to both Pi-hole administration interfaces was validated, including trusted-network denial at the proxy. The secondary daily snapshot job was confirmed; isolated restoration remains outstanding. See [Pi-hole overview](../README.md) and [internal HTTPS](../../internal-https/).

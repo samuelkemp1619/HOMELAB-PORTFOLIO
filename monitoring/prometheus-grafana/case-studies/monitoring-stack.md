@@ -1,5 +1,7 @@
 # Case Study: Centralized Homelab Monitoring & Observability
 
+> **Evidence scope:** The original monitoring deployment and upgrade/backup observations are historical. The December 2026 Uptime Kuma and internal HTTPS milestones are recorded separately below.
+
 ## Executive Summary
 
 This case study documents the completed deployment of a centralized monitoring environment for a four-node Proxmox VE homelab.
@@ -224,7 +226,7 @@ This deployment demonstrates centralized visibility. Automated exception-based a
 
 The monitoring environment itself demonstrated why infrastructure monitoring and operational validation are important.
 
-During a rolling Proxmox upgrade, the backup configuration was reviewed before the Node C host was modified.
+During an earlier rolling Proxmox upgrade, before the monitoring container moved to Node B, the backup configuration was reviewed on Node C.
 
 The monitoring container was discovered to be missing from the scheduled backup job.
 
@@ -376,4 +378,12 @@ The monitoring container was included in a successful manual backup after a sche
 - Comprehensive monitoring coverage across all infrastructure components has not been established.
 - Automated exception reporting, centralized logging, advanced alerting, and anomaly detection are not claimed as deployed capabilities.
 
-The documented monitoring deployment is complete within this defined scope.
+The original monitoring deployment was completed within this defined scope. The following later additions are not claims of full coverage or a completed redesign.
+
+## December 2026 follow-up
+
+The Node B monitoring LXC was backed up and a Grafana database recovery copy retained before deploying Uptime Kuma 2.5.13. Uptime Kuma was deployed via Docker Compose and service health verified; an Infisical HTTPS availability monitor was subsequently added. Grafana, Prometheus, Dashy and Kuma now have trusted internal HTTPS endpoints through the separate reverse proxy; proxy ACLs restrict Prometheus to management clients.
+
+The dashboard redesign, remaining RustDesk/Minecraft and monitoring-service checks, Kuma metrics integration and kiosk refresh remain paused. The backup existence does not establish successful restoration.
+
+[Current monitoring project](../README.md) · [Internal HTTPS](../../../network/internal-https/) · [Infisical](../../../security/infisical/)

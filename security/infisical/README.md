@@ -13,7 +13,7 @@
 - Internal HTTPS through a dedicated reverse proxy using a publicly trusted DNS-01 certificate. Both internal DNS resolvers updated.
 - Management-only proxy access; backend port restricted to the proxy using persistent nftables prerouting rules before Docker DNAT.
 - Management HTTPS returned 200, HTTP redirected with 301, direct backend connection from management workstation failed, proxy-to-backend returned 200, trusted-network kiosk received 403. Backend rules survived container reboot.
-- Registration restricted; organization MFA enforced with passkey and authenticator methods tested. Session length 12 hours. Email MFA unavailable because SMTP is not configured. MCP disablement was requested but not independently confirmed.
+- Registration restricted; organization MFA enforced with passkey and authenticator methods tested. Email MFA was unavailable because SMTP was not configured. MCP disablement was requested but not independently confirmed.
 - Uptime Kuma HTTPS monitor added and operator confirmed completion.
 
 ## Project structure
@@ -30,10 +30,12 @@ Six projects and 34 production folders created. Development and Staging remain u
 
 ## Resume checkpoint
 - [x] Create dedicated test machine identity with organization no-access role and deletion protection.
-- [ ] Step 13.30B: configure Universal Auth. Proposed token TTL 900 seconds, maximum TTL 3600 seconds; review source restrictions against actual proxy behavior before applying.
+- [ ] Step 13.30B: configure Universal Auth. Review short-lived token settings and source restrictions against actual proxy behavior before applying.
 - [ ] Grant read-only access to a test path in Automation Development, verify dummy secret retrieval and denial of production access, revoke test credentials when finished.
 - [ ] Automated database/configuration and off-container backups, capacity review and isolated restoration test (deferred by operator). No scheduled container backup currently covers this service.
 - [ ] Dashy redesign (deferred).
 - [ ] Production secret migration only after backup/recovery readiness.
 
 Local pre-upgrade backup is not a current off-host recovery solution. Keep recovery-critical encryption keys, database credentials and license material securely outside Infisical; never commit secrets. This public document omits private endpoints, identifiers and credential values.
+
+[Private HTTPS architecture](../../network/internal-https/) · [Monitoring and availability](../../monitoring/prometheus-grafana/) · [Resume roadmap](../../PROJECT-TODO.md)

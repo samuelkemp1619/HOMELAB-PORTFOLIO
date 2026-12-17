@@ -14,7 +14,7 @@ Installed VEVOR 1U vented cantilever shelves in the homelab rack and integrated 
 - [x] Selected compatible **12-24 mounting screws and washers**
 - [x] Mounted the rack shelves
 - [x] Printed and assembled the custom micro-PC holder
-- [x] Installed the Dell OptiPlex 7020 Micro and two HP Elite Mini 600 G9 nodes
+- [x] Installed the Dell OptiPlex 3000 (SMBIOS verified; chassis variant unconfirmed) and two HP Elite Mini 600 G9 nodes
 - [x] Completed holder cable management and physical checks
 
 ## Lessons Learned
