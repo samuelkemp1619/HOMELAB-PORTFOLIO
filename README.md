@@ -8,7 +8,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 ![Sanitized homelab architecture: four-node Proxmox cluster, segmented network, monitoring and security services](Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
 
-*December 17, 2026 logical overview (historical image; see updated Mermaid topology). Public node aliases are used; it is not a physical cable map or live configuration inventory.*
+*December 24, 2026 logical overview, refreshed to include NetBox, Loki/Alloy centralized logging, Grafana alerting, the second Tailscale subnet router and updated backup coverage. Public node aliases are used; it is not a physical cable map or live configuration inventory.*
 
 [Network diagrams and technical topology](network/diagrams/) · [Project roadmap and checkpoints](PROJECT-TODO.md)
 

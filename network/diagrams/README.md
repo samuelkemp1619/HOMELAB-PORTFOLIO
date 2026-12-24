@@ -4,7 +4,7 @@ This public, illustrative overview describes the design and technical outcomes w
 
 ## Logical topology
 
-![December 17, 2026 historical cluster overview](../../Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
+![December 24, 2026 cluster overview with NetBox, centralized logging and alerting](../../Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
 
 ```mermaid
 flowchart TB
@@ -63,7 +63,7 @@ Three compact hosts are mounted in a custom 3D-printed organizer with rack shelv
 - Resolved a wireless DHCP issue using packet captures and configuration review; internet connectivity and internal-service isolation were validated for the dedicated wireless segment.
 - Implemented redundant DNS filtering and verified selected resolver fallback behavior.
 - Operate scheduled backups, infrastructure monitoring and encrypted remote administration. Node D has a non-VLAN-aware management bridge, unlike the tagged management configuration on Nodes A–C.
-- December 2026: private HTTPS with native Proxmox ACME, internal reverse proxy, service records on both Pi-holes, Uptime Kuma and Infisical. Public NGINX web hosting and RustDesk remain isolated in the DMZ. December 24: updated Mermaid sources include NetBox, native Alloy agents, Loki and Grafana Pushover alerting; the prior illustrative PNG remains historical.
+- December 2026: private HTTPS with native Proxmox ACME, internal reverse proxy, service records on both Pi-holes, Uptime Kuma and Infisical. Public NGINX web hosting and RustDesk remain isolated in the DMZ. December 24: the illustrative PNG and Mermaid sources include NetBox, native Alloy agents, Loki, Grafana Pushover alerting, both management subnet routers and updated backup coverage; controlled failover and restoration remain unverified.
 
 Physical path redundancy, firewall high availability and comprehensive client failover were not established by this documentation. Configuration review does not establish every end-to-end traffic outcome.
 
