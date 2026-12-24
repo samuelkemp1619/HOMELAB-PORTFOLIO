@@ -8,7 +8,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 ![Sanitized homelab architecture: four-node Proxmox cluster, segmented network, monitoring and security services](Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
 
-*December 2026 logical overview. Public node aliases are used; it is not a physical cable map or live configuration inventory.*
+*December 17, 2026 logical overview (historical image; see updated Mermaid topology). Public node aliases are used; it is not a physical cable map or live configuration inventory.*
 
 [Network diagrams and technical topology](network/diagrams/) · [Project roadmap and checkpoints](PROJECT-TODO.md)
 
@@ -22,17 +22,18 @@ A practical portfolio of **network administration, systems engineering, cybersec
 | [Unrestricted wireless VLAN 50](network/opnsense-vlan-architecture/case-studies/unrestricted-wireless-vlan50.md) | 802.1Q wireless segmentation, OPNsense DHCP/firewall, packet-capture troubleshooting | Completed |
 | [DMZ web hosting and remote support](network/opnsense-vlan-architecture/case-studies/dmz-web-and-remote-support.md) | NGINX, RustDesk, WAN forwarding, split DNS, end-to-end troubleshooting | Operational; remote session verified |
 | [Redundant Pi-hole DNS](network/pihole-dns/) | DNS filtering, dual resolvers, DHCP integration, selected recovery testing | Completed |
-| [Monitoring and observability](monitoring/prometheus-grafana/) | Prometheus, Grafana, Dashy, exporters and Uptime Kuma | Operational; redesign paused |
-| [Tailscale remote administration](network/tailscale-remote-access/) | Encrypted overlay, subnet routing, remote access validation | Operational; no automatic subnet-router failover claim |
+| [NetBox infrastructure inventory](network/netbox/) | DCIM, IPAM, virtualization inventory and API-assisted documentation | Operational; automatic synchronization pending |
+| [Monitoring and observability](monitoring/prometheus-grafana/) | Prometheus, Grafana, Dashy, exporters and Uptime Kuma | Operational; dashboards, logs and alert delivery validated |
+| [Tailscale remote administration](network/tailscale-remote-access/) | Encrypted overlay, subnet routing, remote access validation | Operational; remote recovery verified; redundant route failover untested |
 | [Self-hosted RustDesk](network/rustdesk-remote-support/) | ID/relay service deployment, split DNS, remote session testing | Operational; remote session verified |
 | [Secure web hosting](network/secure-web-hosting/) | NGINX virtual hosts, Cloudflare Tunnel, network isolation | Operational; hardening/recovery validation remains |
 | [Vaultwarden deployment](security/vaultwarden/) | Password-manager hosting, Tailscale access recovery, container device troubleshooting | Operational; account-isolation and restore tests not documented |
 | [Internal HTTPS and certificates](network/internal-https/) | Native ACME, DNS-01, TLS reverse proxy, access controls | Core deployment validated; renewal and OPNsense ACME pending |
-| [Infisical secrets management](security/infisical/) | Self-hosted secrets platform, MFA, access control and project organization | Core deployment operational; machine auth and recovery pending |
+| [Infisical secrets management](security/infisical/) | Self-hosted secrets platform, MFA, access control and project organization | Operational; database and container backups configured; restore and machine auth pending |
 | [Network architecture diagrams](network/diagrams/) | Logical and physical topology documentation | Completed |
 | [Custom three-tier micro-PC holder](hardware/micro-pc-rack/) | CAD iteration, 3D printing, hardware integration | Completed |
 | [Rack shelf and node installation](hardware/rack-shelf-installation/) | Rack mounting, cabling, physical infrastructure | Completed |
-| [Graphy Grafana kiosk](monitoring/graphy-grafana-kiosk/) | Raspberry Pi, Linux, kiosk deployment, dashboard presentation | Operational; HTTPS/dashboard refresh deferred |
+| [Graphy Grafana kiosk](monitoring/graphy-grafana-kiosk/) | Raspberry Pi, Linux, kiosk deployment, dashboard presentation | Operational; new playlist URL verified; physical display and HTTPS migration pending |
 | [Vaultwarden password audit](security/vaultwarden-password-audit/) | PowerShell, security hygiene analysis, reporting; historical audit findings | Completed |
 | [Homelab credential rotation and MFA rollout](security/vaultwarden-password-audit/#november-2026-homelab-credential-hardening) | Credential rotation, TOTP enrollment, authentication testing, recovery planning | Completed |
 
@@ -40,9 +41,12 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 - [Internal HTTPS and certificate automation](network/internal-https/) — native Proxmox ACME, internal reverse proxy, redundant DNS and validated access controls.
 - [Infisical secrets management](security/infisical/) — operational licensed deployment, MFA, six projects and 34 production folders; machine authentication and backup readiness remain unfinished.
-- [Uptime Kuma and monitoring](monitoring/prometheus-grafana/) — availability monitoring deployed; Infisical HTTPS monitor added. Dashboard redesign, remaining service checks and metrics integration remain paused.
+- [Uptime Kuma and monitoring](monitoring/prometheus-grafana/) — availability monitoring deployed; Infisical HTTPS monitor added. Kuma metrics integrated into Prometheus; four Grafana dashboards, centralized logs from all four nodes, and six alert rules deployed. Test Pushover notification delivered.
 - [Vaultwarden connectivity recovery](security/vaultwarden/) — restored application access by resolving Tailscale LXC TUN-device availability.
-- Both Pi-hole administration interfaces use management-restricted internal HTTPS; the secondary Pi-hole daily snapshot job was confirmed on December 13. Restore testing is still outstanding.
+- Both Pi-hole administration interfaces use management-restricted internal HTTPS. Both resolvers answered the private records during the remote-access incident; hourly configuration synchronization is currently failing with HTTP 403 and remains to be repaired.
+- December 23–24: restored remote node connectivity and internal name resolution; configured a second management subnet-router candidate. Four-node quorum and management-port connectivity verified; controlled router failover is still pending.
+- Deployed NetBox as the documented inventory of physical devices, VLANs, addresses, virtual machines and interfaces; automated imports were used for interface VLAN assignment.
+- Expanded backup coverage to all 12 workloads that were running before the new logging container, including application-aware backups. The logging service has encrypted configuration copies; isolated restores and independent/offsite retention are pending.
 
 ## Featured Technical Case Studies
 
@@ -51,6 +55,8 @@ A practical portfolio of **network administration, systems engineering, cybersec
 - [Unrestricted Wireless VLAN 50 — Deployment and DHCP Troubleshooting](network/opnsense-vlan-architecture/case-studies/unrestricted-wireless-vlan50.md)
 - [Redundant Pi-hole DNS and Failover Testing](network/pihole-dns/case-studies/dns-redundancy-and-failover.md)
 - [Centralized Monitoring and Observability](monitoring/prometheus-grafana/case-studies/monitoring-stack.md)
+- [Centralized Logs and Proactive Alerting](monitoring/prometheus-grafana/case-studies/centralized-logging-and-alerting.md)
+- [Remote-Access and DNS Recovery](troubleshooting/remote-access-dns-recovery.md)
 - [Rolling Cluster Upgrade (historical)](virtualization/proxmox/case-studies/rolling-cluster-upgrade.md)
 - [Backup Coverage Gap and Mitigation](virtualization/proxmox/projects/backup-improvements.md)
 - [VLAN Migration](network/opnsense-vlan-architecture/case-studies/vlan-migration.md)
@@ -65,7 +71,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 - Configured VLAN-based separation for management, trusted, IoT, guest, a dedicated unrestricted-internet wireless segment (VLAN 50), DMZ (VLAN 60), and additional infrastructure networking (VLAN 100), with OPNsense routing and firewall policies.
 - Deployed a Grandstream SSID on VLAN 50 using Cloudflare DNS instead of Pi-hole; resolved a Dnsmasq interface-selection DHCP failure using multi-point packet captures. Client internet access and internal-service isolation were tested; subsequent validation was confirmed complete by the operator.
 - Deployed two Pi-hole instances on separate Proxmox hosts and configured DHCP to advertise both DNS resolvers.
-- Configured hourly primary-to-secondary DNS configuration synchronization using Nebula Sync.
+- Configured hourly primary-to-secondary DNS configuration synchronization using Nebula Sync; original full sync succeeded, but the December 24 audit identified a current HTTP 403 failure.
 - Verified independent DNS resolution and filtering, including a controlled Linux resolver fallback test.
 
 ### Public services and remote support
@@ -90,8 +96,8 @@ A practical portfolio of **network administration, systems engineering, cybersec
 ### Monitoring and security engineering
 
 - Obtained trusted native ACME certificates on all four Proxmox nodes and deployed a private HTTPS reverse proxy with DNS-01 certificate issuance and management/trusted-network access controls. Renewal has not yet been demonstrated.
-- Earned the Infisical Certified Homelabber certification and deployed a licensed Infisical instance with tested MFA and structured projects. Machine authentication and backups are still pending.
-- Deployed Prometheus/Grafana infrastructure dashboards, a Raspberry Pi-based Grafana kiosk and Uptime Kuma availability checks.
+- Earned the Infisical Certified Homelabber certification and deployed a licensed Infisical instance with tested MFA and structured projects. Machine authentication remains pending; database backup and container-job configuration are now in place, but restoration is untested.
+- Deployed Prometheus/Grafana infrastructure dashboards, a Raspberry Pi-based Grafana kiosk and Uptime Kuma availability checks. Integrated Kuma metrics, deployed centralized Loki/Alloy logs, refreshed four dashboards, configured six alert rules and verified a simulated firing alert reached Pushover.
 - Built and completed a PowerShell-based Vaultwarden audit covering **573 login entries**, producing aggregate security-hygiene findings.
 - Completed a separate November 2026 credential-hardening effort covering privileged credential rotation, selected MFA enrollment, authentication validation and recovery planning. Full application coverage was not independently audited.
 - Updated CubeCoders AMP management tools and the running ADS instance to version 2.8.0.10, corrected the container's UTF-8 locale, enabled its scheduled task timer, and verified the web interface returned HTTP 200.
@@ -100,14 +106,14 @@ A practical portfolio of **network administration, systems engineering, cybersec
 
 | Public alias | Hardware platform | Primary role |
 |---|---|---|
-| Node A | Dell OptiPlex 3000; i5-12500T (6C/12T), 32 GB DDR4-3200, 1 TB Samsung 970 EVO Plus NVMe | Active virtual firewall, primary DNS and Tailscale subnet routing |
-| Node B | HP Elite Mini 600 G9; Intel Core i5-12500T (6C/12T), 32 GB DDR5, 512 GB Samsung PM9A1 NVMe | Applications, DMZ hosting, monitoring, reverse proxy and backup storage |
-| Node C | HP Elite Mini 600 G9; Intel Core i5-12500T (6C/12T), 16 GB DDR5, 500 GB Samsung 980 NVMe | Secondary DNS, Vaultwarden and Infisical |
+| Node A | Dell OptiPlex 3000; i5-12500T (6C/12T), 32 GB DDR4-3200, 1 TB Samsung 970 EVO Plus NVMe | Active virtual firewall, primary DNS and primary management subnet routing |
+| Node B | HP Elite Mini 600 G9; Intel Core i5-12500T (6C/12T), 32 GB DDR5, 512 GB Samsung PM9A1 NVMe | Applications, DMZ hosting, monitoring, NetBox, reverse proxy, backup storage and secondary subnet routing |
+| Node C | HP Elite Mini 600 G9; Intel Core i5-12500T (6C/12T), 16 GB DDR5, 500 GB Samsung 980 NVMe | Secondary DNS, Vaultwarden, Infisical and Loki |
 | Node D | Dell PowerEdge R640; dual Intel Xeon Silver 4110 (8C/16T each; 16C/32T total) | Windows Server 2025 and Windows 11 AD lab |
 
 These aliases are used for public presentation rather than exposing internal hostnames. Node A specifications reflect previously confirmed hardware details. Node B–D specifications reflect previously recorded hardware details; Node D memory and storage are omitted because their capacities have not been confirmed for this summary.
 
-**Technologies:** Proxmox VE · Debian/Linux · KVM/QEMU · LXC · OPNsense · VLANs · Pi-hole · Nebula Sync · Prometheus · Grafana · Tailscale · PowerShell · Python · Docker · Raspberry Pi · NGINX · RustDesk · Cloudflare · Uptime Kuma · Nginx Proxy Manager · ACME · Vaultwarden · Infisical · Active Directory
+**Technologies:** Proxmox VE · Debian/Linux · KVM/QEMU · LXC · OPNsense · VLANs · Pi-hole · Nebula Sync · Prometheus · Grafana · Tailscale · PowerShell · Python · Docker · Raspberry Pi · NGINX · RustDesk · Cloudflare · Uptime Kuma · Loki · Grafana Alloy · Pushover · NetBox · Nginx Proxy Manager · ACME · Vaultwarden · Infisical · Active Directory
 
 ## Project Documentation
 
@@ -119,7 +125,7 @@ Public materials avoid exposing full internal host IP addresses, device MAC addr
 
 Previously published information may remain in Git history; documentation refreshes do not rewrite historical commits.
 
-*Portfolio documentation reviewed December 17, 2026 against the latest recorded deployments and validation results; not a live infrastructure audit.*
+*Portfolio documentation reviewed December 24, 2026 against the latest recorded deployments and validation results; not a live infrastructure audit.*
 
 ---
 

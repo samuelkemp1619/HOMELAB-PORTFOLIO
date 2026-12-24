@@ -11,10 +11,15 @@ flowchart TB
     SW --> INFRA["VLAN 100 — Infrastructure"]
     SW --- CL["Four-node Proxmox cluster<br/>Mixed bridge configuration"]
     REM["Authorized remote devices"] --> TS["Tailscale overlay"]
-    TS --> SUB["Node A subnet router"]
+    TS --> SUB["Node A / Node B subnet routers"]
     SUB --> MG
     CL --> DNS["Redundant Pi-hole DNS<br/>Nodes A & C"]
     CL --> MON["Monitoring • Node B<br/>Prometheus / Grafana / Dashy / Uptime Kuma"]
+    CL --> NETBOX["NetBox inventory • Node B"]
+    CL --> LOGS["Loki • Node C<br/>Authenticated private logging"]
+    CL -. "Selected journals via Alloy" .-> LOGS
+    LOGS --> MON
+    MON --> ALERT["Pushover alert delivery"]
     CL --> PROXY["Internal HTTPS reverse proxy<br/>Node B"]
     CL --> VAULT["Vaultwarden • Node C"]
     CL --> SECRETS["Infisical • Node C"]

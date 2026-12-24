@@ -1,6 +1,6 @@
 # Pi-hole DNS Filtering and Redundancy
 
-**Validation scope:** Two Pi-hole instances are deployed. Selected Linux resolver fallback was tested; automatic failover across all clients and complete DNS-bypass/DoH enforcement have not been verified.
+**Validation scope (December 24, 2026):** Two Pi-hole instances are deployed and both independently resolved private management records during remote troubleshooting. Nebula Sync is currently unhealthy (HTTP 403); initial successful synchronization described below is historical. Selected Linux resolver fallback was tested; automatic failover across all clients and complete DNS-bypass/DoH enforcement have not been verified.
 
 ## Detailed Case Study
 
@@ -50,7 +50,7 @@ At the documented October deployment, both Pi-hole instances ran version **6.7.1
 
 The gravity database checksums were verified to match before synchronization. Nebula Sync v0.11.3 was then deployed in the monitoring LXC using a protected local `.env` file; credentials are not stored in this repository.
 
-The service is configured for:
+The service was configured for:
 
 - Full primary-to-replica synchronization
 - Gravity processing after synchronization
@@ -147,3 +147,7 @@ OPNsense rules were added on LAN, TRUSTED, IOT, and GUEST to make the Pi-hole in
 ## December 2026 internal HTTPS update
 
 Both resolvers updated with matching private service records for four Proxmox nodes and reverse-proxied services. Independent resolution, external DNS and existing RustDesk split DNS were checked. Both Pi-hole administration interfaces now use trusted HTTPS with management-only proxy access; trusted-network requests returned 403. Original DNS and direct administration paths were preserved. See [internal HTTPS](../internal-https/).
+
+## December 24 synchronization checkpoint
+
+Both Pi-holes answered the same management record, but the hourly Nebula Sync container was unhealthy. Logs show authentication followed by a Teleporter request rejected with HTTP 403 on the primary. Read-only configuration checks found application-password API privilege settings differed between the primary and replica. This is a diagnostic finding, not yet a proven root cause or completed repair. Preserve backups of both resolvers and review least-privilege authentication before attempting a controlled sync; verify resolution and configuration afterward. Do not weaken live DNS access controls to hide the error.

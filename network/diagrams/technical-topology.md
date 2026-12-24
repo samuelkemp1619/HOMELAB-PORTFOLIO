@@ -35,6 +35,8 @@ flowchart TB
             DASH["Dashy"]
             KUMA["Uptime Kuma"]
             NPM["Internal HTTPS reverse proxy"]
+            NETBOX["NetBox inventory"]
+            TSR2["Secondary Tailscale subnet router"]
             MON --> KUMA
             OPNSENSE2["Standby OPNsense VM<br/>Not Automatic Failover"]
             MON --> PROM
@@ -47,6 +49,7 @@ flowchart TB
             PIHOLE2["Secondary Pi-hole LXC<br/>DNS Filtering"]
             VAULT["Vaultwarden LXC"]
             INF["Infisical LXC"]
+            LOKI["Loki logging LXC"]
             NPM -->|Restricted backend routing| INF
             OPNSENSE3["Standby OPNsense VM<br/>Not Automatic Failover"]
         end
@@ -102,7 +105,13 @@ flowchart TB
     VLAN60 --- RUST
     REMOTE --> TS
     TS --> TSR
+    TS --> TSR2
+    TSR2 -->|"Management route"| VLAN10
     TSR -->|"Subnet Routing"| VLAN10
+    CLUSTER -.->|"Selected journals via Alloy"| LOKI
+    LOKI -->|"Authenticated HTTPS queries"| GRAF
+    KUMA -->|"Service metrics"| PROM
+    GRAF --> PUSH["Pushover alert notifications"]
     GRAF -.->|"Dashboard display"| DISPLAY
     HP1 -.->|"Scheduled workload backups"| BACKUP
     PIHOLE2 -.->|"Secondary DNS snapshots"| BACKUP
@@ -117,8 +126,8 @@ The homelab consists of four Proxmox VE nodes connected through managed Ethernet
 | Public alias | Hardware | Primary role |
 |---|---|---|
 | Node A | Dell OptiPlex 3000 | Core infrastructure, active OPNsense firewall, and primary Pi-hole |
-| Node B | HP Elite Mini 600 G9 | Application/DMZ hosting, monitoring, internal HTTPS and NFS backup storage |
-| Node C | HP Elite Mini 600 G9 | Secondary Pi-hole, Vaultwarden and Infisical |
+| Node B | HP Elite Mini 600 G9 | Application/DMZ hosting, monitoring, NetBox, internal HTTPS, NFS backup storage and secondary subnet router |
+| Node C | HP Elite Mini 600 G9 | Secondary Pi-hole, Vaultwarden, Infisical and Loki |
 | Node D | Dell PowerEdge R640 | Windows Server lab and additional virtualization workloads |
 
 All four nodes participate in the Proxmox VE cluster using Corosync. Nodes A–C use VLAN-aware bridges; Node D’s management bridge is not VLAN-aware. The logical diagram does not establish exact physical switch-port mappings.
@@ -222,7 +231,9 @@ The monitoring stack includes:
 - Prometheus
 - Grafana
 - Dashy
-- Uptime Kuma (availability checks)
+- Uptime Kuma (availability checks and scraped metrics)
+- Loki on Node C, with native Alloy agents on all four hosts
+- Grafana-managed rules and Pushover delivery
 
 Prometheus provides metrics collection while Grafana provides visualization.
 
@@ -236,7 +247,7 @@ A Raspberry Pi is used as a dedicated physical kiosk for displaying monitoring i
 
 Tailscale provides secure remote administrative connectivity.
 
-Node A operates as a subnet router for the management network.
+Node A and Node B advertise the management network; controlled failover is not verified.
 
 The general remote-access path is:
 
@@ -271,7 +282,7 @@ Successful backup tasks and a separate manual monitoring-container backup have b
 **Validation limitations:**
 
 - Successful backup creation does not establish successful restoration.
-- Complete scheduled backup coverage for every workload has not been verified.
+- Twelve original running workloads had enabled jobs and archives at the December 24 audit; logging configuration copies exist but the new logging LXC and four stopped VMs do not have verified scheduled full backups.
 - Backup storage capacity remains an operational consideration.
 
 The documented backup infrastructure is operational, while comprehensive recovery validation remains outstanding.

@@ -4,7 +4,7 @@ This public, illustrative overview describes the design and technical outcomes w
 
 ## Logical topology
 
-![December 2026 sanitized cluster overview](../../Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
+![December 17, 2026 historical cluster overview](../../Homelab%20Architecture_%20Proxmox%20Cluster%20Overview.png)
 
 ```mermaid
 flowchart TB
@@ -20,10 +20,15 @@ flowchart TB
     SW --> INFRA["VLAN 100 — Infrastructure"]
     SW --- CL["Four-node Proxmox cluster<br/>Mixed bridge configuration"]
     REM["Authorized remote devices"] --> TS["Tailscale overlay"]
-    TS --> SUB["Node A subnet router"]
+    TS --> SUB["Node A / Node B subnet routers"]
     SUB --> MG
     CL --> DNS["Redundant Pi-hole DNS<br/>Nodes A & C"]
     CL --> MON["Monitoring • Node B<br/>Prometheus / Grafana / Dashy / Uptime Kuma"]
+    CL --> NETBOX["NetBox inventory • Node B"]
+    CL --> LOGS["Loki • Node C<br/>Authenticated private logging"]
+    CL -. "Selected journals via Alloy" .-> LOGS
+    LOGS --> MON
+    MON --> ALERT["Pushover alert delivery"]
     CL --> PROXY["Internal HTTPS reverse proxy<br/>Node B"]
     CL --> VAULT["Vaultwarden • Node C"]
     CL --> SECRETS["Infisical • Node C"]
@@ -58,7 +63,7 @@ Three compact hosts are mounted in a custom 3D-printed organizer with rack shelv
 - Resolved a wireless DHCP issue using packet captures and configuration review; internet connectivity and internal-service isolation were validated for the dedicated wireless segment.
 - Implemented redundant DNS filtering and verified selected resolver fallback behavior.
 - Operate scheduled backups, infrastructure monitoring and encrypted remote administration. Node D has a non-VLAN-aware management bridge, unlike the tagged management configuration on Nodes A–C.
-- December 2026: private HTTPS with native Proxmox ACME, internal reverse proxy, service records on both Pi-holes, Uptime Kuma and Infisical. Public NGINX web hosting and RustDesk remain isolated in the DMZ.
+- December 2026: private HTTPS with native Proxmox ACME, internal reverse proxy, service records on both Pi-holes, Uptime Kuma and Infisical. Public NGINX web hosting and RustDesk remain isolated in the DMZ. December 24: updated Mermaid sources include NetBox, native Alloy agents, Loki and Grafana Pushover alerting; the prior illustrative PNG remains historical.
 
 Physical path redundancy, firewall high availability and comprehensive client failover were not established by this documentation. Configuration review does not establish every end-to-end traffic outcome.
 

@@ -34,9 +34,9 @@ The four-node cluster uses Corosync for membership and quorum. With four expecte
 
 | Node | Documented workloads |
 |---|---|
-| Node A | Active OPNsense virtual firewall; primary Pi-hole DNS container; Tailscale subnet router |
-| Node B | Standby OPNsense; AMP / Minecraft, NGINX website hosting and RustDesk in the DMZ; Dashy, Prometheus, Grafana, Uptime Kuma and exporters; Nginx Proxy Manager, NFS backups |
-| Node C | Vaultwarden; secondary Pi-hole DNS; Infisical; standby OPNsense |
+| Node A | Active OPNsense virtual firewall; primary Pi-hole DNS container; primary Tailscale subnet router |
+| Node B | Standby OPNsense; AMP / Minecraft, NGINX website hosting and RustDesk in the DMZ; Dashy, Prometheus, Grafana, Uptime Kuma and exporters; NetBox; kitchen application stack; Nginx Proxy Manager, NFS backups; secondary Tailscale subnet router |
+| Node C | Vaultwarden; secondary Pi-hole DNS; Infisical; Loki centralized logging; standby OPNsense |
 | Node D | Windows Server 2025 and Windows 11 Pro Active Directory lab VMs |
 
 Workload names are included for technical context; internal host addresses, MAC addresses, and VM management endpoints are omitted.
@@ -105,4 +105,4 @@ This public write-up uses generic node aliases and omits full internal IP addres
 
 ## December 2026 update
 
-Native ACME certificates issued and verified on all four nodes without replacing the cluster CA. Dedicated reverse proxy and Infisical LXCs deployed. See [HTTPS](../../network/internal-https/) and [Infisical](../../security/infisical/). Infisical scheduled backups are deferred; isolated recovery is not verified. See [backup coverage history](projects/backup-improvements.md) and [the current project roadmap](../../PROJECT-TODO.md).
+Native ACME certificates issued and verified on all four nodes without replacing the cluster CA. Dedicated reverse proxy and Infisical LXCs deployed. See [HTTPS](../../network/internal-https/) and [Infisical](../../security/infisical/). December 24: Infisical and other application backups scheduled, including application-consistent local database backups; isolated recovery is not verified. All 12 then-running guests had archives and enabled jobs. The newly deployed logging LXC has encrypted configuration backups only and four stopped VMs remain deferred. NetBox inventory documented all four nodes and guest assignments; no automated reconciliation claim. See [backup coverage history](projects/backup-improvements.md) and [the current project roadmap](../../PROJECT-TODO.md).

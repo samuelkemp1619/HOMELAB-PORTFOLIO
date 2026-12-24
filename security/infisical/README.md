@@ -1,6 +1,6 @@
 # Self-hosted Infisical secrets management
 
-**Status (December 13, 2026):** Deployment operational; integration work paused at Step 13.30B.
+**Status (December 24, 2026):** Deployment operational; integration work paused at Step 13.30B. Application-aware and container backups configured; restore untested.
 
 ## Deployment
 - Dedicated unprivileged Debian 13 LXC on Node C, 4 vCPU, 4 GiB RAM, 32 GiB disk, automatic startup.
@@ -32,10 +32,12 @@ Six projects and 34 production folders created. Development and Staging remain u
 - [x] Create dedicated test machine identity with organization no-access role and deletion protection.
 - [ ] Step 13.30B: configure Universal Auth. Review short-lived token settings and source restrictions against actual proxy behavior before applying.
 - [ ] Grant read-only access to a test path in Automation Development, verify dummy secret retrieval and denial of production access, revoke test credentials when finished.
-- [ ] Automated database/configuration and off-container backups, capacity review and isolated restoration test (deferred by operator). No scheduled container backup currently covers this service.
-- [ ] Dashy redesign (deferred).
+- [x] Created PostgreSQL custom-format dump; successfully read it with pg_restore. Configured a daily local database-backup service and timer, and verified the latest dump exists.
+- [x] Successful Proxmox snapshot archive on NFS; enabled scheduled container backup with workload-specific retention.
+- [ ] Independent/offsite backup of recovery keys and application configuration; capacity review and isolated restoration test. A dump-read check is not a database restore.
+- [x] Dashy service link added and Infisical HTTPS access verified.
 - [ ] Production secret migration only after backup/recovery readiness.
 
-Local pre-upgrade backup is not a current off-host recovery solution. Keep recovery-critical encryption keys, database credentials and license material securely outside Infisical; never commit secrets. This public document omits private endpoints, identifiers and credential values.
+The local pre-upgrade backup alone was not an off-host recovery solution. The newly created Proxmox archive is a separate recovery point, but site-loss protection and actual restoration remain unverified. Keep recovery-critical encryption keys, database credentials and license material securely outside Infisical; never commit secrets. This public document omits private endpoints, identifiers and credential values.
 
 [Private HTTPS architecture](../../network/internal-https/) · [Monitoring and availability](../../monitoring/prometheus-grafana/) · [Resume roadmap](../../PROJECT-TODO.md)

@@ -1,4 +1,4 @@
-# Homelab Master To-Do — December 17, 2026
+# Homelab Master To-Do — December 24, 2026
 
 This document tracks completed homelab work and outstanding projects. Completed items represent implemented work or verified project milestones, not necessarily full validation of every associated capability.
 
@@ -31,15 +31,28 @@ Projects that have been discontinued or explicitly excluded from the portfolio a
 - [x] Secondary Pi-hole daily snapshot job confirmed (keep-last 3); restore not tested.
 - [x] Vaultwarden access restored via Tailscale and container TUN device; no account-isolation or restore validation claimed.
 - [x] Refreshed public architecture diagram, topology sources, monitoring overview and portfolio documentation.
+- [x] December 23: remote access restored; primary management subnet router recovered and second router configured. Independent failover still untested.
+- [x] NetBox deployed and populated with inventory, VLANs, addresses, guests and interface assignments; private HTTPS via Tailscale Serve verified.
+- [x] Kuma Prometheus metrics integration, infrastructure/network/service/log dashboards, Dashy navigation update and Graphy playlist URL refresh.
+- [x] Centralized Loki and four native Alloy agents: authenticated TLS pipeline, historical queries and four-host ingestion verified; encrypted configuration archives created.
+- [x] Six Grafana alert rules created after validating their Prometheus expressions. Pushover contact test and real simulated alert notification received.
+- [x] Backup coverage expanded: current archives and enabled jobs for the 12 previously running workloads; stale archives positively identified before removal. Database/application backups and timers configured for selected services.
+- [x] Private Grafana dashboard and alert-rule export reported complete. Encrypted off-container copy has not yet been confirmed.
 
 ## December pause checkpoints
 
 - [ ] Infisical Step 13.30B: Universal Auth configuration, least-privilege development access and dummy-secret tests.
-- [ ] Infisical automated backups and restore validation; defer production credential migration until recovery readiness.
-- [ ] Full Dashy redesign.
+- [ ] Infisical isolated database/container restoration and independent recovery-key copy; automated local database dump and scheduled container backup are configured. Defer production credential migration until recovery readiness.
+- [ ] Verify remaining Dashy links and independently protect the updated configuration.
 - [ ] OPNsense Step 12.36: firmware prerequisite and native ACME setup.
 - [ ] Verify automatic certificate renewal and remaining network access scenarios.
-- [ ] Monitoring redesign: remaining RustDesk ID/relay, Minecraft, Grafana, Prometheus and Dashy checks; Kuma metrics integration; Grafana redesign; kiosk links.
+- [ ] Add remaining justified availability checks (e.g., Minecraft if intended to be active, Grafana/Prometheus/Dashy) and verify all six Grafana rules have OK evaluation health.
+- [ ] Verify automated certificate renewal and private logging certificate monitoring; dashboard and alert rules cover the currently monitored certificates only.
+- [ ] Confirm Graphy physical display and trusted HTTPS migration.
+- [ ] Repair Nebula Sync HTTP 403 without disrupting either working DNS resolver; back up and validate primary/secondary configuration first.
+- [ ] Confirm encrypted Grafana export on backup storage; automate config exports and verify recovery. Protect contact-point credentials separately.
+- [ ] Add or deliberately defer a full logging LXC backup; encrypted config backups exist, log history excluded. Automate config backup and retain independent copies.
+- [ ] NetBox automated inventory synchronization and data reconciliation.
 
 See [Infisical](security/infisical/) and [internal HTTPS](network/internal-https/) for details.
 
@@ -48,7 +61,8 @@ See [Infisical](security/infisical/) and [internal HTTPS](network/internal-https
 - [ ] Expand network switch capacity while preserving VLAN segmentation.
 - [ ] Evaluate the spare desktop for dedicated NAS storage.
 - [ ] Implement additional storage for Immich and general homelab use.
-- [ ] Review existing backup coverage, including DMZ and Infisical, and backup storage capacity.
+- [ ] Review backup capacity as new scheduled retention fills; four stopped VMs remain explicitly deferred. Complete isolated restore drills and independent/offsite storage.
+- [ ] Controlled management-subnet router failover and standby firewall recovery rehearsal with local console access.
 - [ ] Verify RustDesk dynamic DNS after WAN address change and web-origin startup guard after reboot.
 - [ ] Verify Vaultwarden separate-user access behavior and isolated recovery before claiming them complete.
 - [ ] Perform isolated backup restoration testing and document results.
@@ -59,7 +73,7 @@ See [Infisical](security/infisical/) and [internal HTTPS](network/internal-https
 - [ ] Minecraft Java public server: WAN/public IPv4 and public access verification.
 - [ ] Modular 3D-printed desktop PC test bench supporting ATX, micro-ATX, Mini-ITX, and GPU mounting.
 - [ ] Windows Server / Active Directory lab continuation.
-- [ ] Additional cybersecurity monitoring and detection.
+- [ ] Additional cybersecurity monitoring and detection (beyond implemented system-journal logging and infrastructure alerting).
 - [ ] Further network segmentation and infrastructure enhancements.
 - [ ] Spotify Car Thing Stream Deck-style repurposing.
 

@@ -1,6 +1,6 @@
 # Homelab Monitoring — Prometheus, Grafana, Dashy & Uptime Kuma
 
-**Status:** Operational monitoring stack. Uptime Kuma was added December 2026; full dashboard redesign, remaining checks and metrics integration are deferred.
+**Status (December 24, 2026):** Operational metrics, availability and centralized logging stack. Four Grafana dashboards, six infrastructure alert rules and end-to-end simulated Pushover delivery are implemented; remaining coverage and recovery validation are pending.
 
 ## Monitoring Architecture at a Glance
 
@@ -25,6 +25,8 @@ The monitoring stack runs within a dedicated Linux container on the Proxmox clus
 - Linux Containers (LXC)
 - Linux
 - Raspberry Pi kiosk display
+- Grafana Loki and native Grafana Alloy
+- Pushover notifications
 
 ## Architecture
 
@@ -37,11 +39,13 @@ General architecture:
 ```mermaid
 flowchart LR
     SOURCES["Infrastructure / exporters"] --> P["Prometheus"] --> G["Grafana"] --> PI["Raspberry Pi kiosk"]
-    SERVICES["Selected service endpoints"] --> K["Uptime Kuma"]
+    SERVICES["Selected service endpoints"] --> K["Uptime Kuma"] --> P
+    SOURCES --> A["Alloy / selected system journals"] --> L["Loki on Node C"] --> G
+    G --> ALERT["Grafana-managed alert rules"] --> PUSH["Pushover"]
     CATALOG["Service catalog"] --> D["Dashy"]
 ```
 
-Dashy provides an additional centralized dashboard for accessing homelab services. Uptime Kuma operates independently alongside the Prometheus metric path for service availability checks. Private HTTPS endpoints are provided by a separate Nginx Proxy Manager LXC.
+Dashy provides an additional centralized dashboard for accessing homelab services. Uptime Kuma independently checks service availability and exposes metrics scraped by Prometheus. Private HTTPS endpoints are provided by a separate Nginx Proxy Manager LXC.
 
 ## Prometheus
 
@@ -76,8 +80,10 @@ It runs alongside the monitoring environment while remaining logically separate 
 
 - Deployed Uptime Kuma 2.5.13 using Docker Compose alongside the existing monitoring services; container health was verified.
 - Added initial service checks, including the operator-confirmed Infisical HTTPS monitor.
-- Monitoring redesign is paused: remaining RustDesk and Minecraft checks, Grafana/Prometheus/Dashy checks, Kuma metrics integration, new dashboards and kiosk updates are not yet complete.
-- Uptime Kuma checks availability; no comprehensive alerting, full service coverage, uptime SLA, or production Prometheus integration is claimed.
+- December 24: integrated Kuma metrics into Prometheus. Fifteen service monitors reported UP, including RustDesk ID/relay, NetBox and the Loki TCP check. Three Prometheus scrape targets reported UP.
+- Four dashboards created and then refined: Infrastructure, Network & DNS, Service Availability, and Centralized Logs. A revised kiosk playlist URL was verified on the running browser process. Dashy service links were expanded and configuration schema validation passed.
+- Six Grafana-managed rules were created; normal-priority Pushover contact-point and real simulated firing notifications were received. Production threshold breaches were not artificially induced.
+- Monitor coverage is not comprehensive; a TCP check of the logging endpoint alone does not establish ingestion or query health.
 
 ## Raspberry Pi Monitoring Display
 
@@ -89,7 +95,7 @@ This creates a physical Network Operations Center-style status display for the h
 
 ## Backup & Recovery
 
-A manual Proxmox `vzdump` backup and separate Grafana database recovery copy were created before the December Uptime Kuma deployment. Restore validation and comprehensive scheduled coverage remain separate work.
+A manual Proxmox `vzdump` backup and separate Grafana database recovery copy were created before the December Uptime Kuma deployment. December 24 dashboard and alert-rule export was reported complete; confirmation of its encrypted NFS copy remains pending. Encrypted Loki/Alloy configuration archives were verified to exist. Restore validation and comprehensive scheduled coverage remain separate work.
 
 Backup and recovery readiness are tracked separately from this completed monitoring deployment.
 
@@ -113,4 +119,17 @@ Grafana, Prometheus, Dashy and Kuma now have trusted internal HTTPS endpoints. P
 
 ## Related work
 
-[Monitoring case study](case-studies/monitoring-stack.md) · [Raspberry Pi kiosk](../graphy-grafana-kiosk/) · [Internal HTTPS](../../network/internal-https/) · [Infisical](../../security/infisical/) · [Remaining checkpoints](../../PROJECT-TODO.md)
+[Monitoring case study](case-studies/monitoring-stack.md) · [Centralized logging and alerting](case-studies/centralized-logging-and-alerting.md) · [Raspberry Pi kiosk](../graphy-grafana-kiosk/) · [Internal HTTPS](../../network/internal-https/) · [Infisical](../../security/infisical/) · [Remaining checkpoints](../../PROJECT-TODO.md)
+
+## Operational alert coverage
+
+| Rule | Condition | Pending period |
+|---|---|---|
+| Proxmox node offline | Reported node status below 1 | 2 min |
+| Service unavailable | Kuma status below 1 | 2 min |
+| Storage utilization | >80%, selected local and shared backup storage | 5 min |
+| Host memory | >90% | 5 min |
+| Monitored certificate expiration | <14 days | 5 min |
+| Prometheus scrape failure | Target down or expected target absent | 2 min |
+
+The alert queries returned nonempty data with zero threshold breaches at preview. All six rules were created. Verify evaluation health and test future changes using simulated metrics instead of interrupting production. No-data and evaluation errors can also generate notifications; shared monitoring infrastructure remains a common failure domain. An external dead-man check is not implemented.

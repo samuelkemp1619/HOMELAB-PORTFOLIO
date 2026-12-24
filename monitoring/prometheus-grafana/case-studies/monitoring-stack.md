@@ -10,7 +10,7 @@ A dedicated Linux container on Node B hosts Prometheus, Grafana, and Dashy. Prom
 
 A Raspberry Pi operates as a dedicated Grafana monitoring display.
 
-The completed implementation provides centralized metrics collection, dashboard visualization, and service access. Automated exception reporting, centralized log aggregation, and advanced alerting are not demonstrated capabilities of this deployment.
+The original implementation provided centralized metrics collection, dashboard visualization, and service access. The December 24 extension adds centralized logs and proactive notifications, documented separately below.
 
 ---
 
@@ -218,7 +218,7 @@ Prometheus and Grafana provide access to metrics and dashboards that support tro
 
 An important distinction is between **visibility**, which provides information for investigation, and **alerting**, which actively notifies an administrator when intervention may be required.
 
-This deployment demonstrates centralized visibility. Automated exception-based alerting and anomaly detection have not been implemented or validated as part of this case study.
+The original deployment demonstrated centralized visibility. A subsequent December 24 extension implements exception-based alerting; advanced anomaly detection remains outside scope.
 
 ---
 
@@ -376,7 +376,7 @@ The monitoring container was included in a successful manual backup after a sche
 
 - Successful backup creation was verified; restoration was not tested.
 - Comprehensive monitoring coverage across all infrastructure components has not been established.
-- Automated exception reporting, centralized logging, advanced alerting, and anomaly detection are not claimed as deployed capabilities.
+- The original deployment did not include central logging or alerting; see the subsequent verified deployment. Automated anomaly detection is not claimed.
 
 The original monitoring deployment was completed within this defined scope. The following later additions are not claims of full coverage or a completed redesign.
 
@@ -384,6 +384,6 @@ The original monitoring deployment was completed within this defined scope. The 
 
 The Node B monitoring LXC was backed up and a Grafana database recovery copy retained before deploying Uptime Kuma 2.5.13. Uptime Kuma was deployed via Docker Compose and service health verified; an Infisical HTTPS availability monitor was subsequently added. Grafana, Prometheus, Dashy and Kuma now have trusted internal HTTPS endpoints through the separate reverse proxy; proxy ACLs restrict Prometheus to management clients.
 
-The dashboard redesign, remaining RustDesk/Minecraft and monitoring-service checks, Kuma metrics integration and kiosk refresh remain paused. The backup existence does not establish successful restoration.
+December 24 follow-up: Prometheus scraped Kuma metrics successfully; four dashboards and 15 availability monitors were verified. The Loki/Alloy pipeline ingested journals from four nodes. Six Grafana-managed alert rules were created; the simulated alert reached Pushover, without intentionally disrupting any production service. Kiosk browser process was verified using the updated playlist URL. Additional coverage, permanent-rule evaluation health, physical display and isolated restoration remain to be checked. See [centralized logs and alerting](centralized-logging-and-alerting.md).
 
 [Current monitoring project](../README.md) · [Internal HTTPS](../../../network/internal-https/) · [Infisical](../../../security/infisical/)

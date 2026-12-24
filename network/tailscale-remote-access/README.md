@@ -8,7 +8,7 @@ The primary objective is to securely administer internal infrastructure while aw
 
 Tailscale provides an encrypted WireGuard-based overlay network between authorized devices and the homelab.
 
-The current architecture uses a Proxmox host as a Tailscale subnet router, allowing authorized remote devices to reach systems on the management network even when those systems do not run Tailscale themselves.
+The architecture uses selected Proxmox hosts as Tailscale subnet routers, allowing authorized remote devices to reach systems on the management network even when those systems do not run Tailscale themselves.
 
 ---
 
@@ -74,7 +74,7 @@ Remote Laptop / iPhone
     Tailscale Overlay
           |
           v
-    Node A Subnet Router
+    Node A / Node B subnet-router candidates
           |
           v
      Management VLAN
@@ -458,7 +458,7 @@ These skills reflect the deployed remote-access environment and documented troub
 
 Tailscale provides encrypted remote administrative connectivity to the homelab.
 
-Node A operates as the documented subnet router for the management network.
+Node A is the primary documented subnet router; Node B also advertises the management network after the December 23 recovery. Controlled automatic failover has not been demonstrated.
 
 Remote connectivity has been confirmed from both a laptop and an iPhone.
 
@@ -474,6 +474,10 @@ The documented remote-access deployment is complete within this defined scope.
 
 ## December 2026 follow-up: workload-specific access
 
-Tailscale was also installed in the monitoring and Vaultwarden LXCs for service-specific connectivity. Vaultwarden access initially failed despite a healthy application container; Tailscale was not available in that LXC and the TUN device was unavailable. After installing Tailscale, exposing the required TUN device to the LXC and confirming the service, HTTPS access returned HTTP 200 and the operator confirmed the application was reachable. This does not replace Node A's management subnet-router role or establish redundant routing.
+Tailscale was also installed in the monitoring and Vaultwarden LXCs for service-specific connectivity. Vaultwarden access initially failed despite a healthy application container; Tailscale was not available in that LXC and the TUN device was unavailable. After installing Tailscale, exposing the required TUN device to the LXC and confirming the service, HTTPS access returned HTTP 200 and the operator confirmed the application was reachable. This does not replace the management subnet-router role or establish tested redundant routing.
 
 [Vaultwarden deployment and recovery](../../security/vaultwarden/) · [LXC networking case study](../../troubleshooting/tailscale-lxc-networking.md)
+
+## December 23 remote access recovery
+
+One node appeared offline in the overlay while its LAN peer and the four-node cluster remained reachable. Used a reachable peer to check management connectivity and the affected node, brought Tailscale back up while preserving its existing non-default settings, verified direct overlay pings, and then distinguished IP reachability from private DNS failures. Both Pi-hole resolvers returned the expected management records; split DNS was corrected and management-service connectivity verified from the remote Windows laptop. Node B was configured to advertise the same management subnet with persistent IPv4 forwarding. Redundant route advertisement alone is not a demonstrated failover. See [the recovery case study](../../troubleshooting/remote-access-dns-recovery.md).

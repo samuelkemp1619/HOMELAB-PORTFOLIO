@@ -190,6 +190,8 @@ Published case studies and investigations:
 | [iPhone network-performance investigation](pihole-iphone-network-performance.md) | Fault domain narrowed; root cause unconfirmed |
 | [Backup coverage gap](../virtualization/proxmox/projects/backup-improvements.md) | Manual recovery points created; restore not demonstrated |
 | [Monitoring stack](../monitoring/prometheus-grafana/case-studies/monitoring-stack.md) | Monitoring deployment and later availability checks operational |
+| [Central logs and alerts](../monitoring/prometheus-grafana/case-studies/centralized-logging-and-alerting.md) | Four-node log ingestion and real simulated Pushover alert validated |
+| [Remote access and private DNS recovery](remote-access-dns-recovery.md) | Overlay and split DNS restored, automatic route failover untested |
 
 Additional troubleshooting domains include:
 
