@@ -1,7 +1,7 @@
 # DMZ Web Hosting and Self-Hosted Remote Support
 
 **Completed:** November 2026  
-**Status:** Operational; remote support session confirmed by the operator.
+**Status:** Operational; remote support session confirmed by the operator; revalidated December 29, 2026.
 
 ## Objective
 
@@ -56,6 +56,15 @@ One resolver initially returned both the internal and public addresses. Direct q
 | Public DNS and WAN rules during split-DNS correction | Unchanged |
 
 The split-DNS correction avoided changing WAN firewall rules or rebuilding the downloadable client.
+
+
+## December 29, 2026 — Authentication recovery and customer download
+
+The operator investigated a failed external remote connection. Public DNS matched the WAN address; internal TCP and cellular-hotspot TCP on 21115–21117 passed. The initially failed public-IP test was performed inside the network and did not establish a WAN fault. Server services and UDP 21116 listener were active, but logs showed invalid-key warnings. Restoring the existing server public key and endpoint configuration on the clients resolved the observed authentication failure; a remote session succeeded without server, DNS or firewall changes.
+
+The live KempCore support page remains on RustDesk **1.5.3**. The public download matched its hosted SHA256 and the customer workflow succeeded. RustDesk **1.5.5** is privately staged, signed and functionally tested (including a clean internal Windows user and cross-network sessions), not deployed. Clean external configuration, live 1.5.3 signature confirmation, independent external UDP testing and complete source/redistribution review remain outstanding.
+
+See the [incident and release validation case study](../../../troubleshooting/rustdesk-client-authentication-recovery.md).
 
 ## Remaining maintenance
 
