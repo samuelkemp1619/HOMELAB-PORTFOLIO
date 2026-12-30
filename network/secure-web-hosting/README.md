@@ -23,6 +23,12 @@ Public HTTPS traffic reaches Cloudflare and is forwarded through an outbound tun
 ## Validation
 Public website access and local HTTP responses were verified. NGINX and tunnel services were confirmed active. Selected network isolation tests passed, and initial backup archive integrity and manual host-configuration backup execution were verified.
 
+## Customer support download — December 29, 2026
+
+The [KempCore support portal](https://kempcore.kemphub.com/support/) returned HTTP 200 from the origin, with a successful public HTTPS download matching the hosted SHA256. The operator confirmed a successful remote support session. The production client remains RustDesk 1.5.3; the staged 1.5.5 client was tested but not published. The existing portal was backed up and its archive verified. No production site changes were made. Signature confirmation for the live file and source/redistribution review remain outstanding.
+
+See [authentication recovery and download validation](../../troubleshooting/rustdesk-client-authentication-recovery.md).
+
 ## Remaining validation
 Full reboot and startup-guard enforcement testing, independent backup storage, restoration testing, and comprehensive mobile and security validation remain outstanding.
 
