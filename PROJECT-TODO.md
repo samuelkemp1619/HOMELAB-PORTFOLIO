@@ -1,4 +1,4 @@
-# Homelab Master To-Do — December 24, 2026
+# Homelab Master To-Do — December 29, 2026
 
 This document tracks completed homelab work and outstanding projects. Completed items represent implemented work or verified project milestones, not necessarily full validation of every associated capability.
 
@@ -39,7 +39,13 @@ Projects that have been discontinued or explicitly excluded from the portfolio a
 - [x] Backup coverage expanded: current archives and enabled jobs for the 12 previously running workloads; stale archives positively identified before removal. Database/application backups and timers configured for selected services.
 - [x] Private Grafana dashboard and alert-rule export reported complete. Encrypted off-container copy has not yet been confirmed.
 
+- [x] December 29: restored RustDesk client authentication using existing public key and server settings; external TCP and remote session verified; existing 1.5.3 customer download verified against hosted SHA256 and functional workflow tested.
+- [x] Staged official signed RustDesk 1.5.5 and validated clean internal configuration and cross-network sessions; backed up existing support portal and verified archive integrity.
+
 ## December pause checkpoints
+
+- [ ] RustDesk 1.5.5 release: reconcile source inventories, complete corresponding-source and driver/third-party redistribution review, confirm clean external test, then publish and retest. Production remains 1.5.3.
+- [ ] Confirm live RustDesk 1.5.3 Authenticode signature and independently test external UDP 21116.
 
 - [ ] Infisical Step 13.30B: Universal Auth configuration, least-privilege development access and dummy-secret tests.
 - [ ] Infisical isolated database/container restoration and independent recovery-key copy; automated local database dump and scheduled container backup are configured. Defer production credential migration until recovery readiness.
