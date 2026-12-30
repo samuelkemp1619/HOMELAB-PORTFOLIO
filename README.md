@@ -20,7 +20,7 @@ A practical portfolio of **network administration, systems engineering, cybersec
 | [Four-node Proxmox VE cluster](virtualization/proxmox/) | Linux administration, KVM/QEMU, LXC, cluster operations, backup scheduling, completed November 2026 cluster update | Completed |
 | [OPNsense and VLAN architecture](network/opnsense-vlan-architecture/) | VLAN segmentation, routing, firewall configuration, DNS policy | Completed |
 | [Unrestricted wireless VLAN 50](network/opnsense-vlan-architecture/case-studies/unrestricted-wireless-vlan50.md) | 802.1Q wireless segmentation, OPNsense DHCP/firewall, packet-capture troubleshooting | Completed |
-| [DMZ web hosting and remote support](network/opnsense-vlan-architecture/case-studies/dmz-web-and-remote-support.md) | NGINX, RustDesk, WAN forwarding, split DNS, end-to-end troubleshooting | Operational; remote session verified |
+| [DMZ web hosting and remote support](network/opnsense-vlan-architecture/case-studies/dmz-web-and-remote-support.md) | NGINX, RustDesk, WAN forwarding, split DNS, end-to-end troubleshooting | Operational; customer download and remote session revalidated |
 | [Redundant Pi-hole DNS](network/pihole-dns/) | DNS filtering, dual resolvers, DHCP integration, selected recovery testing | Completed |
 | [NetBox infrastructure inventory](network/netbox/) | DCIM, IPAM, virtualization inventory and API-assisted documentation | Operational; automatic synchronization pending |
 | [Monitoring and observability](monitoring/prometheus-grafana/) | Prometheus, Grafana, Dashy, exporters and Uptime Kuma | Operational; dashboards, logs and alert delivery validated |
@@ -38,6 +38,8 @@ A practical portfolio of **network administration, systems engineering, cybersec
 | [Homelab credential rotation and MFA rollout](security/vaultwarden-password-audit/#november-2026-homelab-credential-hardening) | Credential rotation, TOTP enrollment, authentication testing, recovery planning | Completed |
 
 ## December 2026 infrastructure milestones
+
+- December 29: [RustDesk authentication recovery and customer download validation](troubleshooting/rustdesk-client-authentication-recovery.md) — corrected client configuration, verified external TCP and a remote session, and confirmed the existing public customer download. Production remains 1.5.3; signed 1.5.5 is staged pending release review.
 
 - [Internal HTTPS and certificate automation](network/internal-https/) — native Proxmox ACME, internal reverse proxy, redundant DNS and validated access controls.
 - [Infisical secrets management](security/infisical/) — operational licensed deployment, MFA, six projects and 34 production folders; machine authentication and backup readiness remain unfinished.
@@ -125,7 +127,7 @@ Public materials avoid exposing full internal host IP addresses, device MAC addr
 
 Previously published information may remain in Git history; documentation refreshes do not rewrite historical commits.
 
-*Portfolio documentation reviewed December 24, 2026 against the latest recorded deployments and validation results; not a live infrastructure audit.*
+*Portfolio documentation reviewed December 29, 2026 for the RustDesk incident and customer download; other infrastructure reflects the latest recorded project-specific reviews, not a live audit.*
 
 ---
 
