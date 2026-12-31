@@ -1,6 +1,6 @@
 # NetBox — Infrastructure Inventory and IPAM
 
-**Status (December 24, 2026):** Operational, manually/API-populated inventory. Continuous automatic reconciliation is not configured.
+**Status (December 31, 2026):** Operational, API-populated inventory. Daily reconciliation of selected attributes on existing guests is enabled; initial service execution validated, scheduled execution pending independent verification.
 
 ## Objective
 
@@ -15,8 +15,15 @@ Maintain a documented source of truth for hardware, management interfaces, VLANs
 - Used token-authenticated API imports and validated input before applying 32 virtual-interface VLAN assignments. Resolved an incorrectly formatted API authorization header without disclosing tokens.
 - Created a PostgreSQL custom-format dump; verified archive listing, configured a daily backup timer and verified a Proxmox container archive and scheduled job.
 
+## December 31 inventory automation
+
+- Reconciled 17 Proxmox guests against 17 NetBox VM records, with no missing, extra, duplicate or unmatched guest IDs. Existing guest name, CPU, RAM and host placement were compared.
+- Created a dedicated automation identity with scoped view/change permissions for existing VM records and read access to the cluster and device records. Read-only token handling was corrected; a no-op write confirmed write authorization without changing the CPU value.
+- Deployed a Python-based inventory reconciliation service and daily systemd timer. Dry run and initial APPLY run both reported zero updates planned and all 17 guests matched.
+- The service updates CPU, memory and host assignment only when they drift. Missing or renamed guests and unexpected inventory are reported for manual review; no automatic guest creation, deletion or IP/VLAN changes. API transport retains certificate verification; credentials remain private.
+
 ## Ongoing work
 
-Reconcile DHCP leases and guest changes, finish hardware/circuit details as needed, automate a read-only Proxmox-to-NetBox inventory comparison, and test an isolated restore. Do not commit actual IP assignments, tailnet names or API credentials to the public portfolio.
+Confirm the next timer-triggered run, monitor token expiry and drift, reconcile DHCP leases and hardware/circuit details as needed, and test an isolated restore. Do not commit actual IP assignments, tailnet names or API credentials to the public portfolio.
 
 [Current roadmap](../../PROJECT-TODO.md) · [Proxmox](../../virtualization/proxmox/) · [Monitoring](../../monitoring/prometheus-grafana/)

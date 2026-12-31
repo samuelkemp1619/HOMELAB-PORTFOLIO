@@ -1,6 +1,6 @@
 # Graphy — Raspberry Pi Grafana Monitoring Kiosk
 
-**Status:** Completed — October 3, 2026; playlist refresh verified December 24, 2026  
+**Status:** Operational — October 3, 2026; trusted HTTPS playlist and rotating display verified remotely December 31, 2026  
 **Category:** Monitoring / Linux / Embedded Infrastructure
 
 ## Overview
@@ -36,6 +36,6 @@ Linux configuration, Raspberry Pi administration, monitoring visualization, brow
 
 ## Notes
 
-The original kiosk and playlist deployment is operational. December 24: remotely updated the labwc autostart Chromium playlist URL with kiosk mode and panel auto-fit. The running Chromium process showed the expected new URL after restart; visual inspection of the physical display and trusted HTTPS migration remain pending. Centralized logging and exception-based reporting are now operational; potentially sensitive raw logs should stay off the family-visible kiosk. Service access from trusted clients is intentionally scoped rather than unrestricted.
+The original kiosk and playlist deployment is operational. December 24: remotely updated the labwc autostart Chromium playlist URL with kiosk mode and panel auto-fit. The running Chromium process showed the expected new URL after restart; visual inspection of the physical display and trusted HTTPS migration were pending at that point. On December 31, switched the autostart playlist to the certificate-verified HTTPS endpoint, verified the updated running browser command, and confirmed rotating dashboards through remote desktop after restarting the session. Local physical-display inspection remains separate. Centralized logging and exception-based reporting are now operational; potentially sensitive raw logs should stay off the family-visible kiosk. Service access from trusted clients is intentionally scoped rather than unrestricted.
 
 [Monitoring project](../prometheus-grafana/) · [Internal HTTPS](../../network/internal-https/)

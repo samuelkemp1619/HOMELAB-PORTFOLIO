@@ -14,7 +14,7 @@
 - Verify automated certificate renewal; initial issuance is not proof of renewal.
 - OPNsense native ACME paused at Step 12.36: firmware update prerequisite prevented plugin installation. Configuration backup downloaded; no firewall GUI settings changed.
 - Proxy ACLs do not automatically restrict existing direct backend endpoints. Review those separately.
-- Update kiosk and dashboard links during deferred monitoring/Dashy redesign.
+- Continue periodic link checks; 13 Dashy links and the Graphy kiosk playlist migrated to trusted HTTPS and were validated remotely on December 31.
 - Protect reverse proxy backups containing DNS API credentials.
 
 Private hostnames, addresses, API tokens and certificate account identifiers are omitted. The public Cloudflare web tunnel and RustDesk WAN connectivity are separate from this private HTTPS path.

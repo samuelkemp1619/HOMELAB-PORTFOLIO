@@ -1,6 +1,6 @@
 # Self-hosted Infisical secrets management
 
-**Status (December 24, 2026):** Deployment operational; integration work paused at Step 13.30B. Application-aware and container backups configured; restore untested.
+**Status (December 31, 2026):** Deployment operational; machine-auth read RBAC validated December 28. Write/delete validation and test-credential cleanup pending. Application-aware and container backups configured; restore untested.
 
 ## Deployment
 - Dedicated unprivileged Debian 13 LXC on Node C, 4 vCPU, 4 GiB RAM, 32 GiB disk, automatic startup.
@@ -17,7 +17,7 @@
 - Uptime Kuma HTTPS monitor added and operator confirmed completion.
 
 ## Project structure
-Six projects and 34 production folders created. Development and Staging remain unchanged.
+Six projects and 34 production folders created. Development was subsequently used for a scoped machine-identity test path; Staging remains unchanged.
 
 | Project | Production folder organization |
 |---|---|
@@ -30,8 +30,9 @@ Six projects and 34 production folders created. Development and Staging remain u
 
 ## Resume checkpoint
 - [x] Create dedicated test machine identity with organization no-access role and deletion protection.
-- [ ] Step 13.30B: configure Universal Auth. Review short-lived token settings and source restrictions against actual proxy behavior before applying.
-- [ ] Grant read-only access to a test path in Automation Development, verify dummy secret retrieval and denial of production access, revoke test credentials when finished.
+- [x] Step 13.30B: configure Universal Auth and verify successful machine identity authentication with short-lived token.
+- [x] Scoped read-access validation: authorized development secret returned 200 and expected value; four restricted path/environment requests returned 403 (5/5 tests passed).
+- [ ] Validate write/delete behavior using a disposable development secret and clean up test credentials; production secret migration remains deferred.
 - [x] Created PostgreSQL custom-format dump; successfully read it with pg_restore. Configured a daily local database-backup service and timer, and verified the latest dump exists.
 - [x] Successful Proxmox snapshot archive on NFS; enabled scheduled container backup with workload-specific retention.
 - [ ] Independent/offsite backup of recovery keys and application configuration; capacity review and isolated restoration test. A dump-read check is not a database restore.

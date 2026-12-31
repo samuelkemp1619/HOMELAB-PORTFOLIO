@@ -1,4 +1,4 @@
-# Homelab Master To-Do — December 29, 2026
+# Homelab Master To-Do — December 31, 2026
 
 This document tracks completed homelab work and outstanding projects. Completed items represent implemented work or verified project milestones, not necessarily full validation of every associated capability.
 
@@ -37,7 +37,13 @@ Projects that have been discontinued or explicitly excluded from the portfolio a
 - [x] Centralized Loki and four native Alloy agents: authenticated TLS pipeline, historical queries and four-host ingestion verified; encrypted configuration archives created.
 - [x] Six Grafana alert rules created after validating their Prometheus expressions. Pushover contact test and real simulated alert notification received.
 - [x] Backup coverage expanded: current archives and enabled jobs for the 12 previously running workloads; stale archives positively identified before removal. Database/application backups and timers configured for selected services.
-- [x] Private Grafana dashboard and alert-rule export reported complete. Encrypted off-container copy has not yet been confirmed.
+- [x] Private Grafana dashboard and alert-rule export completed; encrypted off-container copy checksum and decryption comparison passed.
+- [x] December 31: reviewed storage alert, identified and removed one approved obsolete archive, reduced shared backup-store utilization to 74.84%, and observed the alert return to normal. No retention or alert threshold change.
+- [x] December 31: migrated 13 Dashy shortcuts to trusted HTTPS and verified dashboard access; encrypted configuration copy verified by decryption and comparison.
+- [x] December 31: Graphy kiosk HTTPS playlist migration completed; remotely observed rotation after restarting the kiosk session.
+- [x] December 31: repaired Nebula Sync and verified selective sync, matching DNS settings and both active resolvers; native staggered gravity schedules retained.
+- [x] December 31: reconciled all 17 existing Proxmox guests against NetBox; daily scoped CPU, memory and host update service installed. Verified no-op write and initial APPLY run.
+- [x] December 28: Infisical machine identity authentication and five read/denial RBAC scenarios passed.
 
 - [x] December 29: restored RustDesk client authentication using existing public key and server settings; external TCP and remote session verified; existing 1.5.3 customer download verified against hosted SHA256 and functional workflow tested.
 - [x] Staged official signed RustDesk 1.5.5 and validated clean internal configuration and cross-network sessions; backed up existing support portal and verified archive integrity.
@@ -47,18 +53,18 @@ Projects that have been discontinued or explicitly excluded from the portfolio a
 - [ ] RustDesk 1.5.5 release: reconcile source inventories, complete corresponding-source and driver/third-party redistribution review, confirm clean external test, then publish and retest. Production remains 1.5.3.
 - [ ] Confirm live RustDesk 1.5.3 Authenticode signature and independently test external UDP 21116.
 
-- [ ] Infisical Step 13.30B: Universal Auth configuration, least-privilege development access and dummy-secret tests.
+- [ ] Infisical: finish scoped write/delete validation with a disposable development secret; revoke unneeded test credentials after verification.
 - [ ] Infisical isolated database/container restoration and independent recovery-key copy; automated local database dump and scheduled container backup are configured. Defer production credential migration until recovery readiness.
-- [ ] Verify remaining Dashy links and independently protect the updated configuration.
+- [ ] Periodically revalidate Dashy links and retain an independent copy of its verified encrypted configuration.
 - [ ] OPNsense Step 12.36: firmware prerequisite and native ACME setup.
 - [ ] Verify automatic certificate renewal and remaining network access scenarios.
-- [ ] Add remaining justified availability checks (e.g., Minecraft if intended to be active, Grafana/Prometheus/Dashy) and verify all six Grafana rules have OK evaluation health.
+- [ ] Review remaining justified availability checks (e.g., Minecraft if intended to be active, Grafana/Prometheus/Dashy); permanent alert evaluation was normal at the December 31 checkpoint.
 - [ ] Verify automated certificate renewal and private logging certificate monitoring; dashboard and alert rules cover the currently monitored certificates only.
-- [ ] Confirm Graphy physical display and trusted HTTPS migration.
-- [ ] Repair Nebula Sync HTTP 403 without disrupting either working DNS resolver; back up and validate primary/secondary configuration first.
-- [ ] Confirm encrypted Grafana export on backup storage; automate config exports and verify recovery. Protect contact-point credentials separately.
+- [ ] Verify Graphy’s physical display locally if needed; remote playback, trusted HTTPS and rotating dashboards have been verified.
+- [ ] Verify the next independently scheduled hourly Nebula Sync run and continue monitoring DNS consistency.
+- [ ] Automate Grafana/Dashy configuration exports, retain independent copies, and test isolated recovery. Protect contact-point credentials separately.
 - [ ] Add or deliberately defer a full logging LXC backup; encrypted config backups exist, log history excluded. Automate config backup and retain independent copies.
-- [ ] NetBox automated inventory synchronization and data reconciliation.
+- [ ] Verify the next scheduled NetBox synchronization; review reported inventory drift and token lifecycle. Creation, deletion and IP/VLAN updates remain manual.
 
 See [Infisical](security/infisical/) and [internal HTTPS](network/internal-https/) for details.
 
@@ -67,7 +73,7 @@ See [Infisical](security/infisical/) and [internal HTTPS](network/internal-https
 - [ ] Expand network switch capacity while preserving VLAN segmentation.
 - [ ] Evaluate the spare desktop for dedicated NAS storage.
 - [ ] Implement additional storage for Immich and general homelab use.
-- [ ] Review backup capacity as new scheduled retention fills; four stopped VMs remain explicitly deferred. Complete isolated restore drills and independent/offsite storage.
+- [ ] Review backup capacity as new scheduled retention fills; the three stopped VMs remain explicitly deferred; reassess backup coverage for the Windows Server lab VM, running on December 31 with no enabled job in the reviewed list. Complete isolated restore drills and independent/offsite storage.
 - [ ] Controlled management-subnet router failover and standby firewall recovery rehearsal with local console access.
 - [ ] Verify RustDesk dynamic DNS after WAN address change and web-origin startup guard after reboot.
 - [ ] Verify Vaultwarden separate-user access behavior and isolated recovery before claiming them complete.
@@ -75,6 +81,8 @@ See [Infisical](security/infisical/) and [internal HTTPS](network/internal-https
 - [ ] Validate remaining DNS enforcement behavior across trusted, IoT, and guest networks, including DNS-over-HTTPS and IPv6 considerations.
 
 ## Paused — Resume Only When Requested
+
+- [ ] Backup failure notification delivery troubleshooting; test notification was not received, and related configuration was left unchanged.
 
 - [ ] Minecraft Java public server: WAN/public IPv4 and public access verification.
 - [ ] Modular 3D-printed desktop PC test bench supporting ATX, micro-ATX, Mini-ITX, and GPU mounting.

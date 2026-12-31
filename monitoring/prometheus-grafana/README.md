@@ -1,6 +1,6 @@
 # Homelab Monitoring — Prometheus, Grafana, Dashy & Uptime Kuma
 
-**Status (December 24, 2026):** Operational metrics, availability and centralized logging stack. Four Grafana dashboards, six infrastructure alert rules and end-to-end simulated Pushover delivery are implemented; remaining coverage and recovery validation are pending.
+**Status (December 31, 2026):** Operational metrics, availability and centralized logging stack. Four dashboards, six alert rules, validated notification delivery and HTTPS dashboard navigation. Encrypted configuration copies verified; remaining coverage and recovery validation are pending.
 
 ## Monitoring Architecture at a Glance
 
@@ -95,7 +95,7 @@ This creates a physical Network Operations Center-style status display for the h
 
 ## Backup & Recovery
 
-A manual Proxmox `vzdump` backup and separate Grafana database recovery copy were created before the December Uptime Kuma deployment. December 24 dashboard and alert-rule export was reported complete; confirmation of its encrypted NFS copy remains pending. Encrypted Loki/Alloy configuration archives were verified to exist. Restore validation and comprehensive scheduled coverage remain separate work.
+A manual Proxmox `vzdump` backup and separate Grafana database recovery copy were created before the December Uptime Kuma deployment. December 24 dashboard and alert-rule export was copied in encrypted form to the NFS backup store on December 31; matching checksums and decryption comparison confirmed the copy matches the source. Dashy’s updated configuration was encrypted, copied and verified in the same manner. Encrypted Loki/Alloy configuration archives were verified to exist. Restore validation and comprehensive scheduled coverage remain separate work.
 
 Backup and recovery readiness are tracked separately from this completed monitoring deployment.
 
@@ -132,4 +132,8 @@ Grafana, Prometheus, Dashy and Kuma now have trusted internal HTTPS endpoints. P
 | Monitored certificate expiration | <14 days | 5 min |
 | Prometheus scrape failure | Target down or expected target absent | 2 min |
 
-The alert queries returned nonempty data with zero threshold breaches at preview. All six rules were created. Verify evaluation health and test future changes using simulated metrics instead of interrupting production. No-data and evaluation errors can also generate notifications; shared monitoring infrastructure remains a common failure domain. An external dead-man check is not implemented.
+The alert queries returned nonempty data with zero threshold breaches at preview. All six rules were created. The December 31 checkpoint observed a storage warning, traced shared NFS and local storage to the same underlying filesystem, and removed one approved obsolete archive after validating newer backups. Storage fell from 80.49% to 74.84%; the operator confirmed the alert returned to normal. Test future changes using simulated metrics instead of interrupting production. No-data and evaluation errors can also generate notifications; shared monitoring infrastructure remains a common failure domain. An external dead-man check is not implemented.
+
+## December 31 navigation and recovery checkpoint
+
+Migrated 13 Dashy service links to certificate-verified private HTTPS, confirmed the Dashy container healthy and verified navigation. Graphy’s Chromium playlist now uses trusted HTTPS; remote desktop inspection confirmed dashboard rotation after restarting the kiosk session. Grafana and Dashy encrypted configuration export copies both passed decryption comparisons. Automatic exports, independent copies and isolated restores remain separate tasks; no alert threshold or backup-retention changes were made.

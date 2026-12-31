@@ -1,6 +1,6 @@
 # Pi-hole DNS Filtering and Redundancy
 
-**Validation scope (December 24, 2026):** Two Pi-hole instances are deployed and both independently resolved private management records during remote troubleshooting. Nebula Sync is currently unhealthy (HTTP 403); initial successful synchronization described below is historical. Selected Linux resolver fallback was tested; automatic failover across all clients and complete DNS-bypass/DoH enforcement have not been verified.
+**Validation scope (December 31, 2026):** Two Pi-hole instances independently resolve private and external names; the HTTP 403 synchronization issue was repaired and selective sync completed. Hourly scheduling restored; independently timer-triggered execution remains to be verified. Selected Linux resolver fallback was tested; automatic failover across all clients and complete DNS-bypass/DoH enforcement have not been verified.
 
 ## Detailed Case Study
 
@@ -14,7 +14,7 @@ This project documents a redundant, two-instance Pi-hole DNS filtering deploymen
 
 ## Technologies
 
-- Pi-hole v6.7.1
+- Pi-hole v6 (original deployment v6.7.1; primary FTL v6.9 reported December 31)
 - Proxmox VE and LXC
 - OPNsense DHCP / DNS options
 - Nebula Sync v0.11.3
@@ -46,11 +46,11 @@ Clients may select or retry DNS servers according to their own resolver behavior
 
 ## Pi-hole Configuration and Synchronization
 
-At the documented October deployment, both Pi-hole instances ran version **6.7.1**; current installed versions were not re-queried for this documentation refresh. Their upstream resolvers are configured as Cloudflare `1.1.1.1` and `1.0.0.1`, with listening mode `ALL` and local domain `pi.hole`.
+At the documented October deployment, both Pi-hole instances ran version **6.7.1**; primary FTL reported v6.9 on December 31; secondary component versions were not re-queried. Their upstream resolvers are configured as Cloudflare `1.1.1.1` and `1.0.0.1`, with listening mode `ALL` and local domain `pi.hole`.
 
 The gravity database checksums were verified to match before synchronization. Nebula Sync v0.11.3 was then deployed in the monitoring LXC using a protected local `.env` file; credentials are not stored in this repository.
 
-The service was configured for:
+The original service was configured for:
 
 - Full primary-to-replica synchronization
 - Gravity processing after synchronization
@@ -150,4 +150,8 @@ Both resolvers updated with matching private service records for four Proxmox no
 
 ## December 24 synchronization checkpoint
 
-Both Pi-holes answered the same management record, but the hourly Nebula Sync container was unhealthy. Logs show authentication followed by a Teleporter request rejected with HTTP 403 on the primary. Read-only configuration checks found application-password API privilege settings differed between the primary and replica. This is a diagnostic finding, not yet a proven root cause or completed repair. Preserve backups of both resolvers and review least-privilege authentication before attempting a controlled sync; verify resolution and configuration afterward. Do not weaken live DNS access controls to hide the error.
+Both Pi-holes answered the same management record, but the hourly Nebula Sync container was unhealthy. Logs show authentication followed by a Teleporter request rejected with HTTP 403 on the primary. Read-only configuration checks found application-password API privilege settings differed between the primary and replica. Subsequent repair and validation are documented below.
+
+## December 31 synchronization repair
+
+Backed up both resolvers’ configuration and gravity databases and verified database integrity. Reviewed the application-password API privilege mismatch and authorized the required primary application permission after confirming secondary DNS resolution. Switched to selective synchronization of local DNS records and supported filtering/group configuration, excluding DHCP leases and unrelated network configuration. The controlled sync completed; the container reported healthy on its restored hourly schedule. Both resolvers returned internal and public DNS answers; 18 local DNS records matched, alongside counts of seven adlists, two domain entries, zero clients and one group. Native weekly gravity update schedules remain active and staggered; sync-triggered gravity rebuild was disabled. Monitor the next independently scheduled sync; keep both resolvers functional and retain backups. No firewall access policy changes were made.

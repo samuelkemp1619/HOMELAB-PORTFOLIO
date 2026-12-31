@@ -2,8 +2,8 @@
 
 **Focus:** DNS availability, network services, Linux administration, validation, and security controls  
 **Environment:** Proxmox VE, Pi-hole v6.7.1, OPNsense DHCP, Nebula Sync v0.11.3  
-**Validation date:** October 30, 2026  
-**Status:** Dual resolvers operational; selected Linux fallback passed; Windows automatic fallback and complete network-wide DNS enforcement not verified
+**Validation dates:** October 30 and December 31, 2026  
+**Status:** Dual resolvers operational; selective synchronization repaired December 31; selected Linux fallback passed; Windows automatic fallback and complete network-wide DNS enforcement not verified
 
 ## Problem and Objectives
 
@@ -107,3 +107,7 @@ This work demonstrates DNS administration, OPNsense DHCP integration, Proxmox LX
 ## December 2026 follow-up
 
 Both resolvers were updated with matching private service records for the four Proxmox ACME endpoints and reverse-proxied services. Existing RustDesk split DNS and resolution were checked. Management-only HTTPS access to both Pi-hole administration interfaces was validated, including trusted-network denial at the proxy. The secondary daily snapshot job was confirmed; isolated restoration remains outstanding. See [Pi-hole overview](../README.md) and [internal HTTPS](../../internal-https/).
+
+## December 31 synchronization repair
+
+A previously observed Teleporter HTTP 403 was resolved after backing up both resolvers and reviewing the application privilege mismatch. The service now selectively synchronizes local DNS records and supported filtering/group data; native staggered gravity schedules remain enabled and DHCP leases are excluded. The controlled run completed with both resolvers active, matching local DNS and matching filtering configuration counts. The hourly schedule is restored; verification of an independently scheduled run remains open. No client automatic-failover or DNS bypass conclusions changed.
